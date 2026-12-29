@@ -91,7 +91,7 @@ const InvoiceList: React.FC<InvoiceListProps> = ({ cardId }) => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Faturas</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Faturas</h2>
         
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           {/* Payment Status Filter */}

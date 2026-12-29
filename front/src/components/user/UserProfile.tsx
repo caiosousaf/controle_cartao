@@ -143,7 +143,7 @@ const UserProfile: React.FC = () => {
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
           <User className="h-8 w-8 text-blue-600" />
-          <h2 className="text-2xl font-bold text-gray-900">Perfil do Usuário</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Perfil do Usuário</h2>
         </div>
         {!isEditing && (
           <button

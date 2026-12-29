@@ -95,7 +95,7 @@ const RecurringPurchasesPage: React.FC = () => {
         <div className="flex items-center space-x-4">
           <RepeatIcon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
+            <h1 className="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
             <p className="mt-1 text-gray-600 dark:text-gray-400">Gerencie suas despesas mensais fixas</p>
           </div>
         </div>
@@ -120,14 +120,14 @@ const RecurringPurchasesPage: React.FC = () => {
         <div className="flex items-center space-x-4">
           <RepeatIcon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
+            <h1 className="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
             <p className="mt-1 text-gray-600 dark:text-gray-400">Gerencie suas despesas mensais fixas</p>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Lista de Compras Recorrentes</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Lista de Compras Recorrentes</h2>
             <div className="flex items-center space-x-4">
               <div className="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
               <button
@@ -169,7 +169,7 @@ const RecurringPurchasesPage: React.FC = () => {
       <div className="flex items-center space-x-4">
         <RepeatIcon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
+          <h1 className="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
           <p className="mt-1 text-gray-600 dark:text-gray-400">Gerencie suas despesas mensais fixas</p>
         </div>
       </div>
@@ -203,7 +203,7 @@ const RecurringPurchasesPage: React.FC = () => {
       
       <div className="space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Lista de Compras Recorrentes</h2>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Lista de Compras Recorrentes</h2>
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-gray-500 dark:text-gray-400">
               {totalPurchases} {totalPurchases === 1 ? 'compra' : 'compras'} encontradas

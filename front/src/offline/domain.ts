@@ -18,7 +18,8 @@ const MONTHS = [
 const LOCAL_ID = /^local-([0-9a-f]{8}-[0-9a-f-]{27})/;
 
 export const localId = (opId: string, suffix = '') => `local-${opId}${suffix}`;
-export const isLocalId = (id?: string) => !!id && LOCAL_ID.test(id);
+/** Operação que criou um registro ainda sem id definitivo. */
+export const localOpId = (id?: string) => (id && LOCAL_ID.exec(id)?.[1]) || undefined;
 
 export const day = (date?: string) => (date || '').slice(0, 10);
 export const monthKey = (date?: string) => day(date).slice(0, 7);

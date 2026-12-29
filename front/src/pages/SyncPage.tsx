@@ -37,7 +37,7 @@ const SyncPage: React.FC = () => {
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Sincronização</h1>
+      <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Sincronização</h1>
 
       <section className={`${box} space-y-4`}>
         <div>
@@ -45,9 +45,13 @@ const SyncPage: React.FC = () => {
             {syncing ? 'Sincronizando…' : problem ? message : 'Tudo certo com o servidor'}
           </p>
           <p className={muted}>Dados do servidor atualizados em: {when(syncedAt)}</p>
+          <p className={`${muted} mt-1`}>
+            O que você lança é enviado na hora. Mudanças feitas em outro aparelho chegam de hora em hora, ou ao tocar em
+            Sincronizar agora.
+          </p>
           {problem && problem !== 'auth' && (
             <p className={`${muted} mt-2`}>
-              Pode continuar usando normalmente. O app tenta de novo sozinho enquanto estiver aberto.
+              Pode continuar usando normalmente. O que você lançar fica guardado no aparelho e é enviado depois.
             </p>
           )}
         </div>

@@ -3,13 +3,14 @@
  *
  * - As telas leem de `getView()`, que é sempre local.
  * - Toda alteração entra em uma fila com `enqueue()` e aparece na hora.
- * - `sync()` envia a fila na ordem e depois baixa uma cópia nova do servidor.
+ * - `sendQueue()` envia só a fila, um pedido por alteração. É o que roda depois de cada lançamento.
+ * - `sync()` envia a fila e baixa uma cópia completa. Roda no máximo de hora em hora, ou quando a pessoa pede.
  */
 import { describeFailure, Failure } from '../services/api';
 import {
   alreadyDone, buildView, dependencies, findMatches, mapCreatedIds, resolveIds,
 } from './domain';
-import { download, send } from './remote';
+import { download, fetchCaptures, send } from './remote';
 import { expireToken, getToken, getUserId } from './session';
 import { deleteState, loadState, saveState, withLock } from './storage';
 import { LocalState, Op, OpBody, Snapshot } from './types';
@@ -98,7 +99,7 @@ export async function enqueue(body: OpBody, label: string): Promise<string> {
   const op = { ...body, id: crypto.randomUUID(), createdAt: new Date().toISOString(), label } as Op;
   await mutate(requireUser(), (state) => ({ ...state, queue: [...state.queue, op] }));
   retryDelay = FIRST_RETRY;
-  void sync();
+  void sendQueue();
   return op.id;
 }
 
@@ -215,7 +216,7 @@ async function push(userId: string) {
   }
 }
 
-async function cycle() {
+async function cycle(full: boolean) {
   const userId = getUserId();
   if (!userId) return;
   if (!getToken()) {
@@ -226,7 +227,7 @@ async function cycle() {
   try {
     await withLock('sync', async () => {
       await push(userId);
-      await pull(userId);
+      if (full) await pull(userId);
     });
     setStatus({ problem: null, message: '' });
     retryDelay = FIRST_RETRY;
@@ -244,28 +245,71 @@ async function cycle() {
 }
 
 let running: Promise<void> | null = null;
-let again = false;
+/** A cópia completa já está sendo baixada: outro pedido igual aproveita a mesma. */
+let copying = false;
+/** Pedido feito com outro em andamento: roda em seguida, uma vez só. */
+let next: 'none' | 'queue' | 'full' = 'none';
 
-export function sync(): Promise<void> {
+function start(full: boolean): Promise<void> {
   if (running) {
-    again = true;
+    if (full && !copying) next = 'full';
+    else if (next === 'none') next = 'queue';
     return running;
   }
   running = (async () => {
-    do {
-      again = false;
-      await cycle();
-    } while (again && !status.problem);
+    let wantFull = full;
+    for (;;) {
+      next = 'none';
+      copying = wantFull;
+      await cycle(wantFull);
+      // O `as` é porque `next` pode ter mudado durante a espera.
+      const wanted = next as 'none' | 'queue' | 'full';
+      if (wanted === 'none' || status.problem) return;
+      wantFull = wanted === 'full';
+    }
   })().finally(() => {
     running = null;
+    copying = false;
     lastAttempt = Date.now();
   });
   return running;
 }
 
+/** Envia a fila e baixa a cópia completa. */
+export const sync = () => start(true);
+
+/** Envia só o que está na fila. */
+export const sendQueue = () => start(false);
+
+/**
+ * Busca só as compras capturadas das notificações: um pedido, em silêncio.
+ * Se falhar, não incomoda: tenta na próxima vez que o app for aberto.
+ */
+export async function refreshCaptures(): Promise<void> {
+  const userId = getUserId();
+  if (!userId || !getToken() || running || Date.now() - lastCaptures < CAPTURES_EVERY) return;
+  lastCaptures = Date.now();
+  try {
+    await withLock('sync', async () => {
+      const captures = await fetchCaptures();
+      let changed = false;
+      await mutate(userId, (state) => {
+        changed = JSON.stringify(state.base.captures ?? []) !== JSON.stringify(captures);
+        return changed ? { ...state, base: { ...state.base, captures } } : state;
+      });
+      if (changed) notifyData();
+    });
+  } catch (error) {
+    if (describeFailure(error).kind === 'auth' && getUserId() === userId) {
+      expireToken();
+      setStatus({ problem: 'auth', message: 'Entre novamente para sincronizar' });
+    }
+  }
+}
+
 /** Para as poucas ações que só fazem sentido no servidor. */
 export async function runOnline(action: () => Promise<unknown>) {
-  await sync();
+  await sendQueue();
   if (status.problem) throw new Error(`${status.message}. Esta ação precisa de conexão.`);
   try {
     await action();
@@ -277,12 +321,14 @@ export async function runOnline(action: () => Promise<unknown>) {
     }
     throw new Error(failure.message);
   }
+  // Uma cópia iniciada antes da ação não teria o resultado dela.
+  await running;
   await sync();
 }
 
 export async function retryFailed(id: string) {
   await mutate(requireUser(), (state) => editOp(state, id, { error: undefined }));
-  void sync();
+  void sendQueue();
 }
 
 /** Desiste de uma alteração e das que dependem dela. */
@@ -301,11 +347,26 @@ export async function clearLocalData(userId: string) {
   setStatus({});
 }
 
-const FIRST_RETRY = 30_000;
-const MAX_RETRY = 5 * 60_000;
-const REFRESH = 5 * 60_000;
+const MINUTE = 60_000;
+const FIRST_RETRY = MINUTE;
+const MAX_RETRY = 15 * MINUTE;
+/** Idade a partir da qual vale baixar tudo de novo ao abrir o app. */
+const FULL_COPY_EVERY = 60 * MINUTE;
+const CAPTURES_EVERY = MINUTE;
 let retryDelay = FIRST_RETRY;
 let lastAttempt = 0;
+let lastCaptures = 0;
+
+/** O mínimo necessário ao abrir o app ou voltar para ele. */
+async function catchUp(userId: string) {
+  const state = await loadState(userId);
+  reflect(state);
+  retryDelay = FIRST_RETRY;
+  const age = state.syncedAt ? Date.now() - Date.parse(state.syncedAt) : Infinity;
+  if (age > FULL_COPY_EVERY || age < 0) return sync();
+  if (state.queue.some((op) => !op.error)) await sendQueue();
+  await refreshCaptures();
+}
 
 /** Liga a sincronização automática. Devolve a função que desliga. */
 export function startAutoSync(): () => void {
@@ -313,15 +374,15 @@ export function startAutoSync(): () => void {
   if (!userId) return () => undefined;
   // Pede ao navegador para não apagar o banco local quando faltar espaço.
   void navigator.storage?.persist?.();
-  void loadState(userId).then(reflect).catch(() => undefined);
-  void sync();
 
-  const now = () => {
-    retryDelay = FIRST_RETRY;
-    void sync();
+  const open = () => void catchUp(userId).catch(() => undefined);
+  open();
+
+  const onOnline = () => {
+    if (status.pending.length > 0 || !status.syncedAt) open();
   };
   const onVisible = () => {
-    if (document.visibilityState === 'visible' && Date.now() - lastAttempt > 15_000) now();
+    if (document.visibilityState === 'visible') open();
   };
   const onChannel = () => {
     void loadState(userId).then((state) => {
@@ -329,20 +390,20 @@ export function startAutoSync(): () => void {
       notifyData();
     });
   };
+  // Só insiste quando há algo esperando para ser enviado.
   const timer = setInterval(() => {
     if (document.visibilityState !== 'visible' || running || status.problem === 'auth') return;
-    const waiting = !!status.problem || status.pending.length > 0;
-    if (Date.now() - lastAttempt < (waiting ? retryDelay : REFRESH)) return;
-    if (waiting) retryDelay = Math.min(retryDelay * 2, MAX_RETRY);
-    void sync();
-  }, 5_000);
+    if (status.pending.length === 0 || Date.now() - lastAttempt < retryDelay) return;
+    retryDelay = Math.min(retryDelay * 2, MAX_RETRY);
+    void sendQueue();
+  }, 10_000);
 
-  window.addEventListener('online', now);
+  window.addEventListener('online', onOnline);
   document.addEventListener('visibilitychange', onVisible);
   channel?.addEventListener('message', onChannel);
   return () => {
     clearInterval(timer);
-    window.removeEventListener('online', now);
+    window.removeEventListener('online', onOnline);
     document.removeEventListener('visibilitychange', onVisible);
     channel?.removeEventListener('message', onChannel);
   };
