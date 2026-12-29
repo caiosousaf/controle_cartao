@@ -1,0 +1,92 @@
+name: App Android de captura
+
+on:
+  pull_request:
+    paths: ['android/**', '.github/workflows/android.yml']
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Compilar versão de teste
+        working-directory: android
+        run: gradle assembleDebug lintDebug
+      - name: Liberar aceleração do emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Testar no emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: ./android/teste/emulador.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teste-emulador
+          path: |
+            /tmp/tela.png
+            /tmp/recebidos.json
+
+  apk:
+    needs: testar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      CHAVE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Preparar assinatura fixa, se houver
+        if: env.CHAVE != ''
+        run: |
+          echo "$CHAVE" | base64 -d > "$RUNNER_TEMP/chave.jks"
+          echo "ANDROID_KEYSTORE_ARQUIVO=$RUNNER_TEMP/chave.jks" >> "$GITHUB_ENV"
+      - name: Gerar APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_SENHA: ${{ secrets.ANDROID_KEYSTORE_SENHA }}
+          ANDROID_CHAVE_NOME: ${{ secrets.ANDROID_CHAVE_NOME }}
+        run: |
+          gradle assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/captura-cartoes.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captura-cartoes
+          path: ${{ runner.temp }}/captura-cartoes.apk
+      - name: Publicar para download
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "captura-v${{ github.run_number }}" "$RUNNER_TEMP/captura-cartoes.apk" \
+            --target "$GITHUB_SHA" --latest \
+            --title "Captura Cartões 1.0.${{ github.run_number }}" \
+            --notes "App Android que envia as compras do Samsung Wallet para revisão."

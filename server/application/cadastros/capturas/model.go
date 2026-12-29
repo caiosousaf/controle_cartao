@@ -9,11 +9,14 @@ import (
 // Req modela uma captura enviada pela automação do celular.
 // Tudo é opcional: o aplicativo interpreta o que vier.
 type Req struct {
-	Origem string `json:"origem"`
-	Texto  string `json:"texto"`
-	Valor  string `json:"valor"`
-	Loja   string `json:"loja"`
-	Cartao string `json:"cartao"`
+	// ID e Data vêm do app Android: permitem reenviar sem duplicar e guardar o momento real da compra
+	ID     *uuid.UUID `json:"id"`
+	Data   *time.Time `json:"data"`
+	Origem string     `json:"origem"`
+	Texto  string     `json:"texto"`
+	Valor  string     `json:"valor"`
+	Loja   string     `json:"loja"`
+	Cartao string     `json:"cartao"`
 }
 
 // Res modela uma captura à espera de revisão

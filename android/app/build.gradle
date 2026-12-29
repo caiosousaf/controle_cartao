@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+def chave = System.getenv('ANDROID_KEYSTORE_ARQUIVO')
+
+android {
+    namespace 'br.com.controlecartao.captura'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'br.com.controlecartao.captura'
+        minSdk 27
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.0.${versionCode}"
+        buildConfigField 'String', 'API', '"https://controle-cartao.fly.dev/capturas"'
+        // O pacote do Samsung Wallet é com.samsung.android.spay; o prefixo cobre os componentes dele.
+        buildConfigField 'String', 'PACOTE', '"com.samsung.android.spay"'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    signingConfigs {
+        fixa {
+            if (chave) {
+                storeFile file(chave)
+                storePassword System.getenv('ANDROID_KEYSTORE_SENHA')
+                keyAlias System.getenv('ANDROID_CHAVE_NOME')
+                keyPassword System.getenv('ANDROID_KEYSTORE_SENHA')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Só para o teste no emulador: servidor falso e notificações criadas pelo adb.
+            applicationIdSuffix '.teste'
+            buildConfigField 'String', 'API', '"http://10.0.2.2:8099/capturas"'
+            buildConfigField 'String', 'PACOTE', '"com.android.shell"'
+        }
+        release {
+            minifyEnabled false
+            signingConfig chave ? signingConfigs.fixa : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

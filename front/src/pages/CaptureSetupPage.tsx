@@ -32,6 +32,9 @@ const CopyField: React.FC<{ label: string; value: string }> = ({ label, value })
   );
 };
 
+const ANDROID_APP =
+  'https://github.com/caiosousaf/controle_cartao/releases/latest/download/captura-cartoes.apk';
+
 const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent);
 
 const CaptureSetupPage: React.FC = () => {
@@ -117,25 +120,60 @@ const CaptureSetupPage: React.FC = () => {
         {phone === 'android' ? (
           <>
             <ol className={`${text} list-decimal pl-5 space-y-2`}>
-              <li>Instale o MacroDroid pela Play Store e crie uma macro.</li>
               <li>
-                Em <b>Gatilhos</b>, escolha Notificação recebida e marque só o <b>Samsung Wallet</b> (ou a Carteira
-                do Google). No filtro de texto, use "contém" e escreva <b>R$</b>: o Samsung Wallet também manda avisos
-                vazios, e isso os ignora.
-              </li>
-              <li>Em <b>Ações</b>, escolha Solicitação HTTP, método <b>POST</b>, com o endereço abaixo.</li>
-              <li>Adicione um cabeçalho chamado <b>Authorization</b> com o valor abaixo.</li>
-              <li>
-                No corpo, use o tipo <b>text/plain</b>. Pelo botão "...", insira o título da notificação, pule uma
-                linha e insira o texto da notificação.
+                No computador, baixe o app <b>Captura Cartões</b> e o Platform Tools do Google (que traz o <b>adb</b>).
               </li>
               <li>
-                Opcional: para pegar também compras online e com o cartão físico, crie outra macro para o app do banco
-                e troque o final do endereço (por exemplo, <b>?origem=Santander</b>). Compras repetidas são juntadas.
+                No celular, ative as Opções do desenvolvedor e a <b>Depuração USB</b>, conecte o cabo e autorize o
+                computador.
               </li>
+              <li>
+                No computador, rode <b>adb install captura-cartoes.apk</b>. Depois, desligue a Depuração USB.
+              </li>
+              <li>Abra o app e cole o código gerado acima.</li>
+              <li>
+                Ative o acesso às notificações. Se o Android bloquear, siga a orientação do próprio app para permitir
+                configurações restritas.
+              </li>
+              <li>Deixe a bateria do app como <b>Sem restrições</b>.</li>
+              <li>Toque em <b>Enviar compra de teste</b> e confira em Para revisar.</li>
             </ol>
-            <CopyField label="Endereço" value={`${captureUrl}?origem=Carteira`} />
-            <CopyField label="Authorization" value={bearer} />
+            <a href={ANDROID_APP} className={`${primary} inline-block`}>Baixar app para Android</a>
+            <p className={text}>
+              Baixar e instalar direto pelo celular costuma ser bloqueado no Brasil: o Google barra apps de fora da loja
+              que leem notificações. Sem computador, use o MacroDroid, logo abaixo.
+            </p>
+            <p className={text}>
+              Ele lê só os avisos do Samsung Wallet. Sem internet ou com o banco desligado, guarda a compra e envia depois.
+            </p>
+            <details>
+              <summary className={`${text} cursor-pointer font-medium py-2`}>Prefiro usar o MacroDroid</summary>
+              <div className="mt-3 space-y-4">
+                <ol className={`${text} list-decimal pl-5 space-y-2`}>
+                  <li>Instale o MacroDroid pela Play Store e crie uma macro.</li>
+                  <li>
+                    Em <b>Gatilhos</b>, escolha Notificação recebida e marque só o <b>Samsung Wallet</b> (ou a Carteira
+                    do Google). No filtro de texto, use "contém" e escreva <b>R$</b>: o Samsung Wallet também manda avisos
+                    vazios, e isso os ignora.
+                  </li>
+                  <li>Em <b>Ações</b>, escolha Solicitação HTTP, método <b>POST</b>, com o endereço abaixo.</li>
+                  <li>Adicione um cabeçalho chamado <b>Authorization</b> com o valor abaixo.</li>
+                  <li>
+                    No corpo, use o tipo <b>text/plain</b>. Pelo botão "...", insira o título da notificação, pule uma
+                    linha e insira o texto da notificação.
+                  </li>
+                  <li>
+                    Opcional: para pegar também compras online e com o cartão físico, crie outra macro para o app do banco
+                    e troque o final do endereço (por exemplo, <b>?origem=Santander</b>). Compras repetidas são juntadas.
+                  </li>
+                </ol>
+                <CopyField label="Endereço" value={`${captureUrl}?origem=Carteira`} />
+                <CopyField label="Authorization" value={bearer} />
+                <p className={text}>
+                  No MacroDroid, se o banco estiver desligado na hora da compra, a captura não é salva.
+                </p>
+              </div>
+            </details>
           </>
         ) : (
           <>
@@ -151,14 +189,10 @@ const CaptureSetupPage: React.FC = () => {
             </ol>
             <CopyField label="Endereço" value={captureUrl} />
             <CopyField label="Authorization" value={bearer} />
-            <p className={text}>Só funciona com pagamentos feitos com Apple Pay.</p>
+            <p className={text}>Só funciona com pagamentos feitos com Apple Pay. Se o banco de dados estiver desligado na hora, a captura não é salva.</p>
           </>
         )}
       </section>
-
-      <p className={text}>
-        Se o banco de dados estiver desligado na hora da compra, a captura não é salva. Nesse caso, lance pelo botão +.
-      </p>
     </div>
   );
 };

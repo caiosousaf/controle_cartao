@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 )
@@ -23,12 +24,19 @@ func CadastrarCaptura(token string, req *Req) (*uuid.UUID, error) {
 	const msgErrPadrao = "Erro ao registrar captura"
 
 	captura := &infra.Captura{
+		ID:     uuid.New(),
 		Origem: limpar(req.Origem, 100),
 		Texto:  limpar(req.Texto, 1000),
 		Valor:  limpar(req.Valor, 100),
 		Loja:   limpar(req.Loja, 200),
 		Cartao: limpar(req.Cartao, 200),
 	}
+
+	if req.ID != nil {
+		captura.ID = *req.ID
+	}
+
+	captura.DataCriacao = dataCompra(req.Data, time.Now())
 
 	if captura.Texto == nil && captura.Valor == nil && captura.Loja == nil {
 		return nil, utils.NewErr("Informe ao menos o texto, o valor ou a loja")
@@ -139,6 +147,15 @@ func RemoverToken(usuarioID *uuid.UUID) error {
 	}
 
 	return nil
+}
+
+// dataCompra usa a data informada pelo celular, desde que plausível: o relógio dele pode estar errado
+func dataCompra(informada *time.Time, agora time.Time) time.Time {
+	if informada == nil || informada.After(agora) || informada.Before(agora.AddDate(0, -2, 0)) {
+		return agora
+	}
+
+	return *informada
 }
 
 func hashToken(token string) string {
