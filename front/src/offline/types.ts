@@ -1,3 +1,4 @@
+import { Capture } from '../types/capture';
 import { Card } from '../types/card';
 import { Category } from '../types/category';
 import { Invoice } from '../types/invoice';
@@ -13,6 +14,8 @@ export interface Snapshot {
   categories: Category[];
   recurring: RecurringPurchase[];
   user: User | null;
+  /** Ausente em cópias salvas por versões anteriores do app. */
+  captures?: Capture[];
 }
 
 export interface PurchaseInput {
@@ -57,7 +60,8 @@ export type OpBody =
   | { type: 'createRecurring'; data: { purchase: RecurringInput } }
   | { type: 'updateRecurring'; data: { id: string; purchase: RecurringInput } }
   | { type: 'setRecurringActive'; data: { id: string; active: boolean } }
-  | { type: 'deleteRecurring'; data: { id: string } };
+  | { type: 'deleteRecurring'; data: { id: string } }
+  | { type: 'resolveCaptures'; data: { ids: string[] } };
 
 /** Uma alteração feita no aparelho, na ordem em que aconteceu. */
 export type Op = OpBody & {

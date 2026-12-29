@@ -224,6 +224,9 @@ export function applyOp(base: Snapshot, op: Op): Snapshot {
         recurring: base.recurring.map((r) => (r.id === op.data.id ? { ...r, ativo: op.data.active } : r)),
       };
 
+    case 'resolveCaptures':
+      return { ...base, captures: base.captures?.filter((c) => !op.data.ids.includes(c.id)) };
+
     case 'deleteRecurring':
       return { ...base, recurring: base.recurring.filter((r) => r.id !== op.data.id) };
   }
@@ -301,6 +304,8 @@ export function alreadyDone(base: Snapshot, op: Op): boolean {
       return base.categories.some((c) => c.id === op.data.id && !c.data_desativacao === op.data.active);
     case 'setRecurringActive':
       return base.recurring.some((r) => r.id === op.data.id && !!r.ativo === op.data.active);
+    case 'resolveCaptures':
+      return !base.captures?.some((c) => op.data.ids.includes(c.id));
     case 'deleteRecurring':
       return !base.recurring.some((r) => r.id === op.data.id);
     case 'anticipate': {

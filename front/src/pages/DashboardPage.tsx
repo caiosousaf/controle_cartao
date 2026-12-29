@@ -1,4 +1,5 @@
 import React from 'react';
+import ReviewBanner from '../components/captures/ReviewBanner';
 import CardList from '../components/cards/CardList';
 import { Sparkles } from 'lucide-react';
 
@@ -23,6 +24,7 @@ const DashboardPage: React.FC = () => {
         </div>
       </div>
       
+      <ReviewBanner />
       <CardList />
     </div>
   );

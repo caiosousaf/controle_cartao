@@ -1,5 +1,6 @@
 /** Tudo o que fala com a API: baixar a cópia completa e enviar uma alteração. */
-import api from '../services/api';
+import api, { describeFailure } from '../services/api';
+import { Capture } from '../types/capture';
 import { Card } from '../types/card';
 import { Category } from '../types/category';
 import { Invoice } from '../types/invoice';
@@ -45,6 +46,17 @@ async function mapLimited<A, B>(items: A[], task: (item: A) => Promise<B>): Prom
   return results;
 }
 
+/** A captura é opcional: sem a tabela ou com a API antiga, o resto continua sincronizando. */
+async function fetchCaptures(): Promise<Capture[]> {
+  try {
+    const { data } = await api.get<{ dados?: Capture[] }>('/cadastros/capturas');
+    return Array.isArray(data?.dados) ? data.dados : [];
+  } catch (error) {
+    if (describeFailure(error).kind === 'rejected') return [];
+    throw error;
+  }
+}
+
 export async function download(previous: Snapshot): Promise<Snapshot> {
   // O primeiro pedido vai sozinho: ele acorda a API e revela se o banco está no ar.
   const user = (await api.get<User>('/cadastros/usuario')).data;
@@ -82,7 +94,9 @@ export async function download(previous: Snapshot): Promise<Snapshot> {
     ))
   );
 
-  return { cards, invoices, purchases, categories: [...active, ...inactive], recurring, user };
+  const captures = await fetchCaptures();
+
+  return { cards, invoices, purchases, categories: [...active, ...inactive], recurring, user, captures };
 }
 
 /** Envia uma alteração. Devolve o id criado, quando houver. */
@@ -128,6 +142,9 @@ export async function send(op: Op): Promise<string | undefined> {
       return;
     case 'setRecurringActive':
       await api.put(`/cadastros/compras/recorrente/${op.data.id}/${op.data.active ? 'reativar' : 'desativar'}`);
+      return;
+    case 'resolveCaptures':
+      for (const id of op.data.ids) await api.put(`/cadastros/captura/${id}/resolver`);
       return;
     case 'deleteRecurring':
       await api.delete(`/cadastros/compras/recorrente/${op.data.id}/remover`);

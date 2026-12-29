@@ -15,9 +15,11 @@ import {
   Tag,
   ChevronLeft,
   ChevronRight,
-  Plus
+  Plus,
+  Inbox
 } from 'lucide-react';
 import QuickPurchase from '../purchases/QuickPurchase';
+import DesktopModeHint from './DesktopModeHint';
 import SyncChip from '../sync/SyncChip';
 import { notifyData } from '../../offline/sync';
 import { useSyncStatus } from '../../offline/useOffline';
@@ -176,6 +178,15 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 gradient="from-amber-500 to-orange-600"
                 collapsed={sidebarCollapsed}
               />
+              <NavLink
+                to="/review"
+                icon={Inbox}
+                label="Para Revisar"
+                isActive={isActive('/review') || isActive('/capture')}
+                onClick={() => setSidebarOpen(false)}
+                gradient="from-cyan-500 to-blue-600"
+                collapsed={sidebarCollapsed}
+              />
             </nav>
             
             {/* User Section */}
@@ -267,6 +278,14 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             onClick={() => setSidebarOpen(false)}
             gradient="from-amber-500 to-orange-600"
           />
+          <NavLink
+            to="/review"
+            icon={Inbox}
+            label="Para Revisar"
+            isActive={isActive('/review') || isActive('/capture')}
+            onClick={() => setSidebarOpen(false)}
+            gradient="from-cyan-500 to-blue-600"
+          />
         </nav>
         
         <div className="p-4 border-t border-gray-200 dark:border-gray-800">
@@ -356,6 +375,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           </div>
         </header>
 
+        <DesktopModeHint />
+
         {/* Main content */}
         <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900">
           <div className="pt-5 pb-28 sm:pt-8 lg:pb-8 px-4 sm:px-6 lg:px-8">
@@ -403,7 +424,7 @@ const TabLink: React.FC<{ to: string; icon: React.ElementType; label: string; is
   <Link
     to={to}
     aria-current={isActive ? 'page' : undefined}
-    className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+    className={`flex flex-col items-center gap-1 py-2.5 text-[12px] tracking-tight font-medium ${
       isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
     }`}
   >

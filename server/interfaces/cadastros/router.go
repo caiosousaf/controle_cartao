@@ -1,6 +1,7 @@
 package cadastros
 
 import (
+	"controle_cartao/interfaces/cadastros/capturas"
 	"controle_cartao/interfaces/cadastros/cartao"
 	"controle_cartao/interfaces/cadastros/categorias"
 	"controle_cartao/interfaces/cadastros/compras"
@@ -18,6 +19,8 @@ func Router(r *gin.RouterGroup) {
 	compras.RouterWithID(r.Group("compra/:compra_id"))
 	categorias.Router(r.Group("categorias"))
 	categorias.RouterWithID(r.Group("categoria/:categoria_id"))
+	capturas.Router(r.Group("capturas"))
+	capturas.RouterWithID(r.Group("captura/:captura_id"))
 	usuarios.Router(r.Group("usuarios"))
 	usuarios.RouterWithID(r.Group("usuario"))
 }
