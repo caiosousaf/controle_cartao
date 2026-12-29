@@ -13,15 +13,17 @@ type DBCaptura struct {
 }
 
 // CadastrarCaptura grava uma captura para o dono do código informado.
-// Retorna sql.ErrNoRows quando o código não existe.
+// Reenviar o mesmo ID não duplica. Retorna sql.ErrNoRows quando o código não existe.
 func (pg *DBCaptura) CadastrarCaptura(tokenHash string, req *model.Captura) error {
 	return pg.DB.QueryRow(`
-		INSERT INTO public.t_captura_compra (usuario_id, origem, texto, valor, loja, cartao)
-		SELECT usuario_id, $2, $3, $4, $5, $6
+		INSERT INTO public.t_captura_compra (usuario_id, id, data_criacao, origem, texto, valor, loja, cartao)
+		SELECT usuario_id, $2::UUID, $3::TIMESTAMPTZ, $4, $5, $6, $7, $8
 		FROM public.t_captura_token
 		WHERE token_hash = $1
+		ON CONFLICT (id) DO UPDATE SET id = EXCLUDED.id
+		WHERE t_captura_compra.usuario_id = EXCLUDED.usuario_id
 		RETURNING id`,
-		tokenHash, req.Origem, req.Texto, req.Valor, req.Loja, req.Cartao).Scan(&req.ID)
+		tokenHash, req.ID, req.DataCriacao, req.Origem, req.Texto, req.Valor, req.Loja, req.Cartao).Scan(&req.ID)
 }
 
 // ListarPendentes lista as capturas que o usuário ainda não revisou

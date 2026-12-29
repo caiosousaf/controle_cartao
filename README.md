@@ -29,11 +29,16 @@ Compartilhar > "Adicionar à Tela de Início" (iPhone/Safari).
 
 ### Captura de compras pelas notificações
 
-Uma automação no celular (MacroDroid no Android, Atalhos no iPhone) envia a notificação de compra para `POST /capturas`.
+O app Android da pasta `android` (ou uma automação: MacroDroid no Android, Atalhos no iPhone) envia a notificação de compra para `POST /capturas`.
 A compra aparece em "Para revisar" e só vai para a fatura depois de confirmada.
 
 1. Rode `server/migrations/001_capturas.sql` no banco, uma vez.
 2. No aplicativo, abra Para Revisar > Configurar, gere o código e siga o passo a passo.
+
+O APK é gerado pelo GitHub Actions a cada merge que mexe em `android` e fica em
+[Releases](https://github.com/caiosousaf/controle_cartao/releases/latest). Sem uma chave de assinatura fixa, cada versão
+nova exige desinstalar a anterior. Para atualizar por cima, crie uma chave com `keytool` e cadastre os *secrets*
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_SENHA` e `ANDROID_CHAVE_NOME` no repositório.
 
 A leitura do texto fica em `front/src/offline/captures.ts`.
 
