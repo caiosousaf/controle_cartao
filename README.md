@@ -35,6 +35,9 @@ A compra aparece em "Para revisar" e só vai para a fatura depois de confirmada.
 1. Rode `server/migrations/001_capturas.sql` no banco, uma vez.
 2. No aplicativo, abra Para Revisar > Configurar, gere o código e siga o passo a passo.
 
+No Brasil, o Google Play Protect costuma bloquear a instalação do APK baixado pelo próprio celular, porque o app lê
+notificações. Instale pelo computador, com a Depuração USB ativada: `adb install captura-cartoes.apk`.
+
 O APK é gerado pelo GitHub Actions a cada merge que mexe em `android` e fica em
 [Releases](https://github.com/caiosousaf/controle_cartao/releases/latest). Sem uma chave de assinatura fixa, cada versão
 nova exige desinstalar a anterior. Para atualizar por cima, crie uma chave com `keytool` e cadastre os *secrets*

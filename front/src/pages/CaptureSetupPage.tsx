@@ -120,7 +120,16 @@ const CaptureSetupPage: React.FC = () => {
         {phone === 'android' ? (
           <>
             <ol className={`${text} list-decimal pl-5 space-y-2`}>
-              <li>Baixe e instale o app <b>Captura Cartões</b>. O Android avisa que ele não veio da Play Store.</li>
+              <li>
+                No computador, baixe o app <b>Captura Cartões</b> e o Platform Tools do Google (que traz o <b>adb</b>).
+              </li>
+              <li>
+                No celular, ative as Opções do desenvolvedor e a <b>Depuração USB</b>, conecte o cabo e autorize o
+                computador.
+              </li>
+              <li>
+                No computador, rode <b>adb install captura-cartoes.apk</b>. Depois, desligue a Depuração USB.
+              </li>
               <li>Abra o app e cole o código gerado acima.</li>
               <li>
                 Ative o acesso às notificações. Se o Android bloquear, siga a orientação do próprio app para permitir
@@ -130,6 +139,10 @@ const CaptureSetupPage: React.FC = () => {
               <li>Toque em <b>Enviar compra de teste</b> e confira em Para revisar.</li>
             </ol>
             <a href={ANDROID_APP} className={`${primary} inline-block`}>Baixar app para Android</a>
+            <p className={text}>
+              Baixar e instalar direto pelo celular costuma ser bloqueado no Brasil: o Google barra apps de fora da loja
+              que leem notificações. Sem computador, use o MacroDroid, logo abaixo.
+            </p>
             <p className={text}>
               Ele lê só os avisos do Samsung Wallet. Sem internet ou com o banco desligado, guarda a compra e envia depois.
             </p>
