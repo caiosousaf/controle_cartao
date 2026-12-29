@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId 'br.com.controlecartao.captura'
-        minSdk 26
+        minSdk 27
         targetSdk 35
         versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
         versionName "1.0.${versionCode}"
