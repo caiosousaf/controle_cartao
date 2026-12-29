@@ -15,7 +15,8 @@ import {
   Tag,
   ChevronLeft,
   ChevronRight,
-  Plus
+  Plus,
+  Inbox
 } from 'lucide-react';
 import QuickPurchase from '../purchases/QuickPurchase';
 import SyncChip from '../sync/SyncChip';
@@ -176,6 +177,15 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 gradient="from-amber-500 to-orange-600"
                 collapsed={sidebarCollapsed}
               />
+              <NavLink
+                to="/review"
+                icon={Inbox}
+                label="Para Revisar"
+                isActive={isActive('/review') || isActive('/capture')}
+                onClick={() => setSidebarOpen(false)}
+                gradient="from-cyan-500 to-blue-600"
+                collapsed={sidebarCollapsed}
+              />
             </nav>
             
             {/* User Section */}
@@ -266,6 +276,14 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             isActive={isActive('/recurring')}
             onClick={() => setSidebarOpen(false)}
             gradient="from-amber-500 to-orange-600"
+          />
+          <NavLink
+            to="/review"
+            icon={Inbox}
+            label="Para Revisar"
+            isActive={isActive('/review') || isActive('/capture')}
+            onClick={() => setSidebarOpen(false)}
+            gradient="from-cyan-500 to-blue-600"
           />
         </nav>
         

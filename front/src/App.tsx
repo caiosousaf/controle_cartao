@@ -15,6 +15,8 @@ import RecurringPurchasesPage from './pages/RecurringPurchasesPage';
 import CategoriesPage from './pages/CategoriesPage';
 import UserProfilePage from './pages/UserProfilePage';
 import SyncPage from './pages/SyncPage';
+import ReviewPage from './pages/ReviewPage';
+import CaptureSetupPage from './pages/CaptureSetupPage';
 
 function App() {
   return (
@@ -35,6 +37,8 @@ function App() {
                     <Route path="/categories" element={<ProtectedRoute><CategoriesPage /></ProtectedRoute>} />
                     <Route path="/profile" element={<ProtectedRoute><UserProfilePage /></ProtectedRoute>} />
                     <Route path="/sync" element={<ProtectedRoute><SyncPage /></ProtectedRoute>} />
+                    <Route path="/review" element={<ProtectedRoute><ReviewPage /></ProtectedRoute>} />
+                    <Route path="/capture" element={<ProtectedRoute><CaptureSetupPage /></ProtectedRoute>} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </CategoryProvider>

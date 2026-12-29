@@ -27,6 +27,16 @@ Compartilhar > "Adicionar à Tela de Início" (iPhone/Safari).
 - A sincronização roda com o app aberto: ao abrir, ao voltar para ele, quando a internet volta e a cada poucos minutos.
 - Registrar recorrentes na fatura e trocar senha precisam de conexão.
 
+### Captura de compras pelas notificações
+
+Uma automação no celular (MacroDroid no Android, Atalhos no iPhone) envia a notificação de compra para `POST /capturas`.
+A compra aparece em "Para revisar" e só vai para a fatura depois de confirmada.
+
+1. Rode `server/migrations/001_capturas.sql` no banco, uma vez.
+2. No aplicativo, abra Para Revisar > Configurar, gere o código e siga o passo a passo.
+
+A leitura do texto fica em `front/src/offline/captures.ts`.
+
 ### Variáveis opcionais da API
 
 | Variável | Para que serve |

@@ -3,6 +3,8 @@ import { ChevronDown, Minus, Plus, X } from 'lucide-react';
 import { Card } from '../../types/card';
 import { Category } from '../../types/category';
 import { Invoice } from '../../types/invoice';
+import { CaptureSuggestion, rememberCard } from '../../offline/captures';
+import { captureService } from '../../services/captureService';
 import { cardService } from '../../services/cardService';
 import { categoryService } from '../../services/categoryService';
 import { invoiceService } from '../../services/invoiceService';
@@ -10,6 +12,8 @@ import { purchaseService } from '../../services/purchaseService';
 import { errorMessage, formatDay, formatMoney, today } from '../../utils/format';
 
 interface QuickPurchaseProps {
+  /** Compra capturada de uma notificação, para conferir e confirmar. */
+  capture?: CaptureSuggestion;
   onClose: () => void;
   onSaved: (message: string) => void;
 }
@@ -23,21 +27,23 @@ const field =
   'block w-full rounded-xl border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 focus:ring-blue-500';
 
 /** Lançamento em poucos toques, com cartão, categoria e fatura já sugeridos. */
-const QuickPurchase: React.FC<QuickPurchaseProps> = ({ onClose, onSaved }) => {
+const QuickPurchase: React.FC<QuickPurchaseProps> = ({ capture, onClose, onSaved }) => {
   const [cards, setCards] = useState<Card[] | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
 
-  const [cents, setCents] = useState(0);
-  const [name, setName] = useState('');
+  const [cents, setCents] = useState(() =>
+    capture?.cents ? Math.round(capture.cents / capture.installments) : 0
+  );
+  const [name, setName] = useState(capture?.name ?? '');
   const [cardId, setCardId] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [installments, setInstallments] = useState(1);
+  const [installments, setInstallments] = useState(capture?.installments ?? 1);
   const [current, setCurrent] = useState(1);
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(() => capture?.date ?? today());
   const [chosenInvoice, setChosenInvoice] = useState('');
   const [dueDate, setDueDate] = useState('');
-  const [place, setPlace] = useState('');
+  const [place, setPlace] = useState(capture?.store ?? '');
   const [description, setDescription] = useState('');
   const [showMore, setShowMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,12 +59,20 @@ const QuickPurchase: React.FC<QuickPurchaseProps> = ({ onClose, onSaved }) => {
       setCategories(categoryPage.dados);
       const pick = (items: { id?: string }[], key: string) =>
         items.find((i) => i.id === localStorage.getItem(key))?.id;
-      setCardId(pick(cardPage.dados, LAST_CARD) ?? cardPage.dados[0]?.id ?? '');
-      setCategoryId(pick(categoryPage.dados, LAST_CATEGORY) ?? '');
+      if (capture) {
+        // Sem certeza, fica em branco: um palpite errado passaria despercebido na revisão.
+        setCardId(capture.cardId ?? '');
+        setCategoryId(capture.categoryId ?? '');
+      } else {
+        setCardId(pick(cardPage.dados, LAST_CARD) ?? cardPage.dados[0]?.id ?? '');
+        setCategoryId(pick(categoryPage.dados, LAST_CATEGORY) ?? '');
+      }
     })().catch((err) => {
       setCards([]);
       setError(errorMessage(err, 'Erro ao carregar seus cartões'));
     });
+    // Só ao abrir: o formulário é recriado para cada captura.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -82,6 +96,15 @@ const QuickPurchase: React.FC<QuickPurchaseProps> = ({ onClose, onSaved }) => {
     chosenInvoice === NEW_INVOICE || available.some((i) => i.id === chosenInvoice)
       ? chosenInvoice
       : available[0]?.id ?? NEW_INVOICE;
+
+  const changeInstallments = (count: number) => {
+    // A notificação traz o total: enquanto ele não for editado, divide pelas parcelas.
+    if (capture?.cents && cents === Math.round(capture.cents / installments)) {
+      setCents(Math.round(capture.cents / count));
+    }
+    setInstallments(count);
+    setCurrent((value) => Math.min(value, count));
+  };
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -108,6 +131,10 @@ const QuickPurchase: React.FC<QuickPurchaseProps> = ({ onClose, onSaved }) => {
         quantidade_parcelas: installments,
         data_compra: date,
       });
+      if (capture) {
+        rememberCard(capture.cardKeys, cardId);
+        await captureService.resolve(capture);
+      }
       localStorage.setItem(LAST_CARD, cardId);
       localStorage.setItem(LAST_CATEGORY, categoryId);
       onSaved(`${name.trim()} lançada: ${formatMoney(cents / 100)}${installments > 1 ? ` em ${installments}x` : ''}`);
@@ -125,11 +152,11 @@ const QuickPurchase: React.FC<QuickPurchaseProps> = ({ onClose, onSaved }) => {
         onSubmit={save}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
-        aria-label="Lançar compra"
+        aria-label={capture ? 'Revisar compra' : 'Lançar compra'}
         className="w-full sm:max-w-lg max-h-[92dvh] flex flex-col bg-gray-50 dark:bg-gray-900 rounded-t-3xl sm:rounded-3xl shadow-2xl"
       >
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white">Lançar compra</h2>
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white">{capture ? 'Revisar compra' : 'Lançar compra'}</h2>
           <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -mr-2 text-gray-500">
             <X className="h-6 w-6" />
           </button>
@@ -140,6 +167,12 @@ const QuickPurchase: React.FC<QuickPurchaseProps> = ({ onClose, onSaved }) => {
             <p className="text-sm text-gray-600 dark:text-gray-400">Cadastre um cartão na tela inicial primeiro.</p>
           )}
 
+          {capture?.source.texto && (
+            <p className="whitespace-pre-line rounded-xl bg-blue-50 dark:bg-blue-900/20 px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
+              {capture.source.texto}
+            </p>
+          )}
+
           <div>
             <label htmlFor="qp-valor" className={label}>
               {installments > 1 ? 'Valor de cada parcela' : 'Valor'}
@@ -148,7 +181,7 @@ const QuickPurchase: React.FC<QuickPurchaseProps> = ({ onClose, onSaved }) => {
               id="qp-valor"
               inputMode="numeric"
               autoComplete="off"
-              autoFocus
+              autoFocus={!capture}
               value={formatMoney(cents / 100)}
               onChange={(e) => setCents(Number(e.target.value.replace(/\D/g, '').slice(-9)))}
               className={`${field} !text-3xl font-bold py-3`}
@@ -203,11 +236,11 @@ const QuickPurchase: React.FC<QuickPurchaseProps> = ({ onClose, onSaved }) => {
               <span className={label}>Parcelas</span>
               <div className="flex items-center justify-between gap-1">
                 <button type="button" aria-label="Menos parcelas" className={step} disabled={installments <= 1}
-                  onClick={() => { setInstallments(installments - 1); setCurrent(1); }}>
+                  onClick={() => changeInstallments(installments - 1)}>
                   <Minus className="h-4 w-4" />
                 </button>
                 <span className="text-lg font-bold text-gray-900 dark:text-white">{installments}x</span>
-                <button type="button" aria-label="Mais parcelas" className={step} onClick={() => setInstallments(installments + 1)}>
+                <button type="button" aria-label="Mais parcelas" className={step} onClick={() => changeInstallments(installments + 1)}>
                   <Plus className="h-4 w-4" />
                 </button>
               </div>

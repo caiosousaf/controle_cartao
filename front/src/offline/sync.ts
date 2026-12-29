@@ -92,6 +92,8 @@ export async function resolveId(id: string): Promise<string> {
   return (await loadState(requireUser())).idMap[id] ?? id;
 }
 
+export const getIdMap = async () => (await loadState(requireUser())).idMap;
+
 export async function enqueue(body: OpBody, label: string): Promise<string> {
   const op = { ...body, id: crypto.randomUUID(), createdAt: new Date().toISOString(), label } as Op;
   await mutate(requireUser(), (state) => ({ ...state, queue: [...state.queue, op] }));

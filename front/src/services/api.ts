@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { getToken } from '../offline/session';
 
-const baseURL = import.meta.env.VITE_API_URL || 'https://controle-cartao.fly.dev';
+export const baseURL = import.meta.env.VITE_API_URL || 'https://controle-cartao.fly.dev';
 
 // Só a sincronização (src/offline) e o login falam com o servidor.
 // As telas leem e gravam no banco local.

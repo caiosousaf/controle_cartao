@@ -2,6 +2,7 @@ package main
 
 import (
 	"controle_cartao/interfaces/cadastros"
+	"controle_cartao/interfaces/cadastros/capturas"
 	"controle_cartao/interfaces/cadastros/usuarios"
 	"controle_cartao/middlewares"
 	"net/http"
@@ -22,6 +23,7 @@ func main() {
 	cadastros.Router(RouterCadastro)
 
 	usuarios.RouterLogin(r.Group("usuarios"))
+	capturas.RouterCelular(r.Group("capturas"))
 
 	err := r.Run(":8080")
 	if err != nil {
