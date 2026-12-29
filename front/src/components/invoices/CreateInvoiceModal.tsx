@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { X, Receipt } from 'lucide-react';
-import api from '../../services/api';
+import { invoiceService } from '../../services/invoiceService';
 import { format } from 'date-fns';
+import { errorMessage } from '../../utils/format';
 
 interface CreateInvoiceModalProps {
   isOpen: boolean;
@@ -32,15 +33,13 @@ const CreateInvoiceModal: React.FC<CreateInvoiceModalProps> = ({
     setError(null);
 
     try {
-      await api.post(`/cadastros/cartao/${cardId}/faturas`, {
-        data_vencimento: dueDate
-      });
+      await invoiceService.createInvoice(cardId, dueDate);
       
       onInvoiceCreated();
       onClose();
       setDueDate(format(new Date(), 'yyyy-MM-dd'));
     } catch (err) {
-      setError('Erro ao criar fatura');
+      setError(errorMessage(err, 'Erro ao criar fatura'));
       console.error('Error creating invoice:', err);
     } finally {
       setIsLoading(false);

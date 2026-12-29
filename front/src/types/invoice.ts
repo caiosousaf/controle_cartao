@@ -6,6 +6,8 @@ export interface Invoice {
   status?: string;
   data_criacao?: string;
   data_vencimento?: string;
+  /** Soma das compras, calculada no aparelho. */
+  total?: number;
 }
 
 export interface InvoiceResponse {

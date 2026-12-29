@@ -7,6 +7,7 @@ import CreateRecurringModal from '../components/recurring/CreateRecurringModal';
 import RegisterRecurringModal from '../components/recurring/RegisterRecurringModal';
 import EstimateCard from '../components/recurring/EstimateCard';
 import SalaryBalanceCard from '../components/recurring/SalaryBalanceCard';
+import { useDataRefresh } from '../offline/useOffline';
 
 const RecurringPurchasesPage: React.FC = () => {
   const [purchases, setPurchases] = useState<RecurringPurchase[]>([]);
@@ -19,12 +20,17 @@ const RecurringPurchasesPage: React.FC = () => {
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [estimates, setEstimates] = useState<ExpenseEstimate[]>([]);
   const [selectedMonths, setSelectedMonths] = useState(3);
-  const pageSize = 10;
+  const pageSize = 1000;
 
   useEffect(() => {
     fetchPurchases();
     fetchEstimates(selectedMonths);
   }, [selectedMonths]);
+
+  useDataRefresh(() => {
+    fetchPurchases();
+    fetchEstimates(selectedMonths);
+  });
 
   const fetchPurchases = async (offset = 0) => {
     setIsLoading(true);
@@ -87,10 +93,10 @@ const RecurringPurchasesPage: React.FC = () => {
     return (
       <div className="space-y-8">
         <div className="flex items-center space-x-4">
-          <RepeatIcon className="h-8 w-8 text-blue-600" />
+          <RepeatIcon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Compras Recorrentes</h1>
-            <p className="mt-1 text-gray-600">Gerencie suas despesas mensais fixas</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
+            <p className="mt-1 text-gray-600 dark:text-gray-400">Gerencie suas despesas mensais fixas</p>
           </div>
         </div>
 
@@ -112,16 +118,16 @@ const RecurringPurchasesPage: React.FC = () => {
     return (
       <div className="space-y-8">
         <div className="flex items-center space-x-4">
-          <RepeatIcon className="h-8 w-8 text-blue-600" />
+          <RepeatIcon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Compras Recorrentes</h1>
-            <p className="mt-1 text-gray-600">Gerencie suas despesas mensais fixas</p>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
+            <p className="mt-1 text-gray-600 dark:text-gray-400">Gerencie suas despesas mensais fixas</p>
           </div>
         </div>
 
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-gray-800">Lista de Compras Recorrentes</h2>
+            <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Lista de Compras Recorrentes</h2>
             <div className="flex items-center space-x-4">
               <div className="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
               <button
@@ -143,7 +149,7 @@ const RecurringPurchasesPage: React.FC = () => {
 
           <div className="space-y-4">
             {[...Array(3)].map((_, index) => (
-              <div key={index} className="animate-pulse bg-white rounded-lg shadow p-4">
+              <div key={index} className="animate-pulse bg-white dark:bg-gray-800 rounded-lg shadow p-4">
                 <div className="h-5 bg-gray-200 rounded w-1/4 mb-3"></div>
                 <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
                 <div className="flex justify-between">
@@ -161,10 +167,10 @@ const RecurringPurchasesPage: React.FC = () => {
   return (
     <div className="space-y-8">
       <div className="flex items-center space-x-4">
-        <RepeatIcon className="h-8 w-8 text-blue-600" />
+        <RepeatIcon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Compras Recorrentes</h1>
-          <p className="mt-1 text-gray-600">Gerencie suas despesas mensais fixas</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Compras Recorrentes</h1>
+          <p className="mt-1 text-gray-600 dark:text-gray-400">Gerencie suas despesas mensais fixas</p>
         </div>
       </div>
 
@@ -196,10 +202,10 @@ const RecurringPurchasesPage: React.FC = () => {
       )}
       
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-800">Lista de Compras Recorrentes</h2>
-          <div className="flex items-center space-x-4">
-            <p className="text-sm text-gray-500">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Lista de Compras Recorrentes</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {totalPurchases} {totalPurchases === 1 ? 'compra' : 'compras'} encontradas
             </p>
             <button
@@ -220,10 +226,10 @@ const RecurringPurchasesPage: React.FC = () => {
         </div>
 
         {purchases.length === 0 && !isLoading ? (
-          <div className="flex flex-col items-center justify-center p-8 bg-gray-50 rounded-lg border border-gray-200">
+          <div className="flex flex-col items-center justify-center p-8 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
             <RepeatIcon className="h-16 w-16 text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900">Nenhuma compra recorrente encontrada</h3>
-            <p className="mt-1 text-gray-500">Comece cadastrando sua primeira compra recorrente.</p>
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white">Nenhuma compra recorrente encontrada</h3>
+            <p className="mt-1 text-gray-500 dark:text-gray-400">Comece cadastrando sua primeira compra recorrente.</p>
             <button
               onClick={() => setIsCreateModalOpen(true)}
               className="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"

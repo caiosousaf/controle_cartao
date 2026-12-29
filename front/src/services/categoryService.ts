@@ -1,57 +1,36 @@
-import api from './api';
 import { CategoryResponse, CreateCategoryData, UpdateCategoryData } from '../types/category';
+import { enqueue, getView } from '../offline/sync';
+import { paginate } from './paginate';
+
+const nameOf = async (id: string) => (await getView()).categories.find((c) => c.id === id)?.nome ?? '';
 
 export const categoryService = {
   getCategories: async (limit = 10, offset = 0, getTotal = false, ativo?: boolean): Promise<CategoryResponse> => {
-    try {
-      const params = new URLSearchParams();
-      
-      if (limit) params.append('limit', limit.toString());
-      if (offset) params.append('offset', offset.toString());
-      if (getTotal) params.append('total', 'true');
-      if (ativo !== undefined) params.append('ativo', ativo.toString());
-      
-      const response = await api.get<CategoryResponse>('/cadastros/categorias', { params });
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching categories:', error);
-      throw error;
-    }
+    const { categories } = await getView();
+    const filtered = categories
+      .filter((c) => ativo === undefined || !c.data_desativacao === ativo)
+      .sort((a, b) => (a.nome ?? '').localeCompare(b.nome ?? '', 'pt-BR'));
+    return paginate(filtered, limit, offset, getTotal);
   },
 
   createCategory: async (data: CreateCategoryData): Promise<void> => {
-    try {
-      await api.post('/cadastros/categorias', data);
-    } catch (error) {
-      console.error('Error creating category:', error);
-      throw error;
-    }
+    await enqueue({ type: 'createCategory', data: { nome: data.nome } }, `Nova categoria: ${data.nome}`);
   },
 
   updateCategory: async (categoryId: string, data: UpdateCategoryData): Promise<void> => {
-    try {
-      await api.put(`/cadastros/categoria/${categoryId}`, data);
-    } catch (error) {
-      console.error('Error updating category:', error);
-      throw error;
-    }
+    await enqueue(
+      { type: 'updateCategory', data: { id: categoryId, nome: data.nome } },
+      `Categoria renomeada para ${data.nome}`
+    );
   },
 
   deactivateCategory: async (categoryId: string): Promise<void> => {
-    try {
-      await api.put(`/cadastros/categoria/${categoryId}/remover`);
-    } catch (error) {
-      console.error('Error deactivating category:', error);
-      throw error;
-    }
+    const label = `Categoria desativada: ${await nameOf(categoryId)}`;
+    await enqueue({ type: 'setCategoryActive', data: { id: categoryId, active: false } }, label);
   },
 
   reactivateCategory: async (categoryId: string): Promise<void> => {
-    try {
-      await api.put(`/cadastros/categoria/${categoryId}/reativar`);
-    } catch (error) {
-      console.error('Error reactivating category:', error);
-      throw error;
-    }
-  }
+    const label = `Categoria reativada: ${await nameOf(categoryId)}`;
+    await enqueue({ type: 'setCategoryActive', data: { id: categoryId, active: true } }, label);
+  },
 };

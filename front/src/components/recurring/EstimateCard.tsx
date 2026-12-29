@@ -1,6 +1,7 @@
 import React from 'react';
 import { TrendingUp } from 'lucide-react';
 import { ExpenseEstimate } from '../../types/recurring';
+import { formatMoney } from '../../utils/format';
 
 interface EstimateCardProps {
   estimates: ExpenseEstimate[];
@@ -16,15 +17,15 @@ const EstimateCard: React.FC<EstimateCardProps> = ({ estimates }) => {
         <h2 className="text-xl font-bold text-gray-900 dark:text-white">Previsão de Gastos</h2>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] gap-3">
         {estimates.map((estimate, index) => (
           <div
             key={index}
             className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 border border-gray-200 dark:border-gray-600"
           >
             <p className="text-sm text-gray-600 dark:text-gray-400">{estimate.mes_ano}</p>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
-              R$ {estimate.valor.toFixed(2)}
+            <p className="text-xl font-bold text-gray-900 dark:text-white mt-1">
+              {formatMoney(estimate.valor)}
             </p>
           </div>
         ))}

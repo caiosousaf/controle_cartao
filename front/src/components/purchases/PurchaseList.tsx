@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { usePurchases } from '../../context/PurchaseContext';
 import PurchaseItem from './PurchaseItem';
 import { ShoppingBag } from 'lucide-react';
+import { formatMoney } from '../../utils/format';
 
 interface PurchaseListProps {
   invoiceId: string;
@@ -17,7 +18,7 @@ const PurchaseList: React.FC<PurchaseListProps> = ({ invoiceId }) => {
     fetchPurchasesByInvoiceId 
   } = usePurchases();
   const [page, setPage] = useState(1);
-  const pageSize = 30;
+  const pageSize = 1000;
   
   useEffect(() => {
     if (invoiceId) {
@@ -65,24 +66,24 @@ const PurchaseList: React.FC<PurchaseListProps> = ({ invoiceId }) => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-800">Compras</h2>
+        <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Compras</h2>
         <div className="flex flex-col items-end">
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {totalPurchases} {totalPurchases === 1 ? 'compra' : 'compras'} encontradas
           </p>
           {purchases.length > 0 && (
-            <p className="text-lg font-semibold text-blue-600">
-              Total: R$ {totalAmount.toFixed(2)}
+            <p className="text-lg font-semibold text-blue-600 dark:text-blue-400">
+              Total: {formatMoney(totalAmount)}
             </p>
           )}
         </div>
       </div>
 
       {purchases.length === 0 && !isLoading ? (
-        <div className="flex flex-col items-center justify-center p-8 bg-gray-50 rounded-lg border border-gray-200">
+        <div className="flex flex-col items-center justify-center p-8 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700">
           <ShoppingBag className="h-16 w-16 text-gray-400 mb-4" />
-          <h3 className="text-lg font-medium text-gray-900">Nenhuma compra encontrada</h3>
-          <p className="mt-1 text-gray-500">Esta fatura ainda não possui compras registradas.</p>
+          <h3 className="text-lg font-medium text-gray-900 dark:text-white">Nenhuma compra encontrada</h3>
+          <p className="mt-1 text-gray-500 dark:text-gray-400">Esta fatura ainda não possui compras registradas.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -112,7 +113,7 @@ const PurchaseList: React.FC<PurchaseListProps> = ({ invoiceId }) => {
       {isLoading && purchases.length === 0 && (
         <div className="space-y-4">
           {[...Array(3)].map((_, index) => (
-            <div key={index} className="animate-pulse bg-white rounded-lg shadow p-4">
+            <div key={index} className="animate-pulse bg-white dark:bg-gray-800 rounded-lg shadow p-4">
               <div className="h-5 bg-gray-200 rounded w-1/4 mb-3"></div>
               <div className="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
               <div className="flex justify-between">

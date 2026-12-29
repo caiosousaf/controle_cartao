@@ -3,6 +3,7 @@ import { RecurringPurchase } from '../../types/recurring';
 import { RepeatIcon, MapPin, Tag, Calendar, CheckCircle, XCircle, Edit, Power, Trash2 } from 'lucide-react';
 import { recurringService } from '../../services/recurringService';
 import CreateRecurringModal from './CreateRecurringModal';
+import { formatMoney } from '../../utils/format';
 
 interface RecurringPurchaseItemProps {
   purchase: RecurringPurchase;
@@ -103,7 +104,7 @@ const RecurringPurchaseItem: React.FC<RecurringPurchaseItemProps> = ({ purchase,
 
           <div className="flex flex-col items-end ml-4">
             <span className="text-2xl font-bold text-gray-900 dark:text-white">
-              R$ {purchase.valor_parcela?.toFixed(2) || "0.00"}
+              {formatMoney(purchase.valor_parcela)}
             </span>
             <span className="text-sm text-gray-600 dark:text-gray-400">por mês</span>
             

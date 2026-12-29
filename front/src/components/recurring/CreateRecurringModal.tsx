@@ -4,6 +4,7 @@ import { recurringService } from '../../services/recurringService';
 import { categoryService } from '../../services/categoryService';
 import { RecurringPurchase } from '../../types/recurring';
 import { Category } from '../../types/category';
+import { errorMessage } from '../../utils/format';
 
 interface CreateRecurringModalProps {
   isOpen: boolean;
@@ -42,7 +43,8 @@ const CreateRecurringModal: React.FC<CreateRecurringModalProps> = ({
         });
       }
     }
-  }, [isOpen, editPurchase]);
+    // Só ao abrir: uma sincronização no meio da edição não pode apagar o que foi digitado.
+  }, [isOpen]);
 
   const fetchCategories = async () => {
     try {
@@ -51,7 +53,7 @@ const CreateRecurringModal: React.FC<CreateRecurringModalProps> = ({
       const activeCategories = response.dados.filter(category => !category.data_desativacao);
       setCategories(activeCategories);
     } catch (err) {
-      setError('Erro ao carregar categorias');
+      setError(errorMessage(err, 'Erro ao carregar categorias'));
     }
   };
 
@@ -103,7 +105,7 @@ const CreateRecurringModal: React.FC<CreateRecurringModalProps> = ({
         valor_parcela: ''
       });
     } catch (err) {
-      setError(editPurchase ? 'Erro ao atualizar compra recorrente' : 'Erro ao cadastrar compra recorrente');
+      setError(errorMessage(err, editPurchase ? 'Erro ao atualizar compra recorrente' : 'Erro ao cadastrar compra recorrente'));
     } finally {
       setIsLoading(false);
     }

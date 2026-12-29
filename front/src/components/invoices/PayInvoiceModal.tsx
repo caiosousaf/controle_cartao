@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { invoiceService } from '../../services/invoiceService';
+import { errorMessage } from '../../utils/format';
 
 interface PayInvoiceModalProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ const PayInvoiceModal: React.FC<PayInvoiceModalProps> = ({
       onInvoicePaid();
       onClose();
     } catch (err) {
-      setError('Erro ao pagar fatura');
+      setError(errorMessage(err, 'Erro ao pagar fatura'));
     } finally {
       setIsLoading(false);
     }

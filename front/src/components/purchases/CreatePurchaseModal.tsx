@@ -4,6 +4,7 @@ import { categoryService } from '../../services/categoryService';
 import { purchaseService } from '../../services/purchaseService';
 import { format } from 'date-fns';
 import { Category } from '../../types/category';
+import { errorMessage } from '../../utils/format';
 
 interface CreatePurchaseModalProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ const CreatePurchaseModal: React.FC<CreatePurchaseModalProps> = ({
       const response = await categoryService.getCategories(100000, 0, false, true);
       setCategories(response.dados);
     } catch (err) {
-      setError('Erro ao carregar categorias');
+      setError(errorMessage(err, 'Erro ao carregar categorias'));
     }
   };
 
@@ -99,14 +100,14 @@ const CreatePurchaseModal: React.FC<CreatePurchaseModalProps> = ({
         valor_parcela: parseFloat(formData.valor_parcela),
         parcela_atual: parseInt(formData.parcela_atual),
         quantidade_parcelas: parseInt(formData.quantidade_parcelas),
-        fatura_id: invoiceId,
         data_compra: formatDateForAPI(formData.data_compra)
       });
       
+      setFormData(prev => ({ ...prev, nome: '', descricao: '', local_compra: '', valor_parcela: '', parcela_atual: '1', quantidade_parcelas: '1' }));
       onPurchaseCreated();
       onClose();
     } catch (err) {
-      setError('Erro ao cadastrar compra');
+      setError(errorMessage(err, 'Erro ao cadastrar compra'));
     } finally {
       setIsLoading(false);
       setShowConfirmation(false);

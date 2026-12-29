@@ -1,3 +1,19 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* Abaixo de 16px o iPhone dá zoom sozinho ao tocar no campo. */
+  @media (max-width: 1023px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+}
+
+/* Modais dentro de blocos com space-y herdavam uma margem e deixavam uma faixa sem fundo no topo. */
+.fixed.inset-0 {
+  margin: 0 !important;
+}

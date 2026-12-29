@@ -12,7 +12,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
   if (!isAuthenticated) {
     // User is not authenticated, redirect to login
-    return <Navigate to="/login\" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   // User is authenticated, render the children wrapped in the main layout

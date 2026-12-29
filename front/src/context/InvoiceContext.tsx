@@ -1,7 +1,8 @@
-import React, { createContext, useState, useContext, ReactNode } from 'react';
+import React, { createContext, useState, useContext, useRef, ReactNode } from 'react';
 import { Invoice } from '../types/invoice';
 import { invoiceService } from '../services/invoiceService';
 import { useAuth } from './AuthContext';
+import { useDataRefresh } from '../offline/useOffline';
 
 interface InvoiceContextType {
   invoices: Invoice[];
@@ -33,6 +34,7 @@ export const InvoiceProvider: React.FC<{ children: ReactNode }> = ({ children })
   const fetchInvoicesByCardId = async (cardId: string, limit = 10, offset = 0, pago?: boolean) => {
     if (!isAuthenticated || !cardId) return;
     
+    lastQuery.current = { cardId, limit: offset + limit, pago };
     setIsLoading(true);
     setError(null);
     
@@ -55,6 +57,26 @@ export const InvoiceProvider: React.FC<{ children: ReactNode }> = ({ children })
       setIsLoading(false);
     }
   };
+
+  const lastQuery = useRef<{ cardId: string; limit: number; pago?: boolean } | null>(null);
+
+  useDataRefresh(async () => {
+    try {
+      if (lastQuery.current) {
+        const { cardId, limit, pago } = lastQuery.current;
+        const response = await invoiceService.getInvoicesByCardId(cardId, limit, 0, false, pago);
+        setInvoices(response.dados);
+        setHasMore(response.prox || false);
+        setError(null);
+        await fetchTotalInvoices(cardId, pago);
+      }
+      if (selectedInvoice?.id) {
+        setSelectedInvoice(await invoiceService.getInvoice(selectedInvoice.id));
+      }
+    } catch (err) {
+      console.error('Error refreshing invoices:', err);
+    }
+  });
 
   const fetchTotalInvoices = async (cardId: string, pago?: boolean) => {
     if (!isAuthenticated || !cardId) return;

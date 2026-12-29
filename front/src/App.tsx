@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CardProvider } from './context/CardContext';
@@ -15,6 +14,7 @@ import AnalyticsPage from './pages/AnalyticsPage';
 import RecurringPurchasesPage from './pages/RecurringPurchasesPage';
 import CategoriesPage from './pages/CategoriesPage';
 import UserProfilePage from './pages/UserProfilePage';
+import SyncPage from './pages/SyncPage';
 
 function App() {
   return (
@@ -34,7 +34,8 @@ function App() {
                     <Route path="/recurring" element={<ProtectedRoute><RecurringPurchasesPage /></ProtectedRoute>} />
                     <Route path="/categories" element={<ProtectedRoute><CategoriesPage /></ProtectedRoute>} />
                     <Route path="/profile" element={<ProtectedRoute><UserProfilePage /></ProtectedRoute>} />
-                    <Route path="*" element={<Navigate to="/\" replace />} />
+                    <Route path="/sync" element={<ProtectedRoute><SyncPage /></ProtectedRoute>} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </CategoryProvider>
               </PurchaseProvider>

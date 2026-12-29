@@ -1,7 +1,9 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
-import { Card, CardResponse } from '../types/card';
+import { Card } from '../types/card';
 import { cardService } from '../services/cardService';
 import { useAuth } from './AuthContext';
+import { useDataRefresh } from '../offline/useOffline';
+import { errorMessage } from '../utils/format';
 
 interface CardContextType {
   cards: Card[];
@@ -31,7 +33,6 @@ export const CardProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   useEffect(() => {
     if (isAuthenticated) {
       fetchCards();
-      fetchTotalCards();
     }
   }, [isAuthenticated]);
 
@@ -51,13 +52,27 @@ export const CardProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
       
       setHasMore(response.prox || false);
+      if (offset === 0) fetchTotalCards();
     } catch (err) {
-      setError('Erro ao carregar cartões');
+      setError(errorMessage(err, 'Erro ao carregar cartões'));
       console.error('Error fetching cards:', err);
     } finally {
       setIsLoading(false);
     }
   };
+
+  useDataRefresh(async () => {
+    if (!isAuthenticated) return;
+    try {
+      const response = await cardService.getCards(Math.max(cards.length, 10), 0);
+      setCards(response.dados);
+      setHasMore(response.prox || false);
+      setError(null);
+      await fetchTotalCards();
+    } catch (err) {
+      console.error('Error refreshing cards:', err);
+    }
+  });
 
   const fetchTotalCards = async () => {
     if (!isAuthenticated) return;

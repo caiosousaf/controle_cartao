@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { DollarSign, Calculator, TrendingUp, TrendingDown, Edit, Save, X } from 'lucide-react';
 import { ExpenseEstimate } from '../../types/recurring';
+import { formatMoney } from '../../utils/format';
 
 interface SalaryBalanceCardProps {
   estimates: ExpenseEstimate[];
@@ -119,7 +120,7 @@ const SalaryBalanceCard: React.FC<SalaryBalanceCardProps> = ({ estimates }) => {
           <div className="flex items-center space-x-2">
             <DollarSign className="h-5 w-5 text-gray-400 dark:text-gray-500" />
             <span className="text-lg font-semibold text-gray-900 dark:text-white">
-              {salary ? `R$ ${salary.toFixed(2)}` : 'Não definido'}
+              {salary ? formatMoney(salary) : 'Não definido'}
             </span>
           </div>
         )}
@@ -142,16 +143,16 @@ const SalaryBalanceCard: React.FC<SalaryBalanceCardProps> = ({ estimates }) => {
                   <div className="mt-1 space-y-1">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600 dark:text-gray-400">Receita:</span>
-                      <span className="text-green-600 dark:text-green-400">R$ {salary!.toFixed(2)}</span>
+                      <span className="text-green-600 dark:text-green-400">{formatMoney(salary!)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-600 dark:text-gray-400">Gastos:</span>
-                      <span className="text-red-600 dark:text-red-400">R$ {month.valor.toFixed(2)}</span>
+                      <span className="text-red-600 dark:text-red-400">{formatMoney(month.valor)}</span>
                     </div>
                     <div className="flex justify-between text-sm font-medium border-t border-gray-200 dark:border-gray-600 pt-1">
                       <span className="text-gray-700 dark:text-gray-300">Saldo:</span>
                       <span className={monthBalance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
-                        R$ {monthBalance.toFixed(2)}
+                        {formatMoney(monthBalance)}
                       </span>
                     </div>
                   </div>
@@ -169,7 +170,7 @@ const SalaryBalanceCard: React.FC<SalaryBalanceCardProps> = ({ estimates }) => {
                   <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Receita Total</span>
                 </div>
                 <p className="text-xl font-bold text-green-600 dark:text-green-400">
-                  R$ {balanceData.totalIncome.toFixed(2)}
+                  {formatMoney(balanceData.totalIncome)}
                 </p>
               </div>
               
@@ -179,7 +180,7 @@ const SalaryBalanceCard: React.FC<SalaryBalanceCardProps> = ({ estimates }) => {
                   <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Gastos Totais</span>
                 </div>
                 <p className="text-xl font-bold text-red-600 dark:text-red-400">
-                  R$ {balanceData.totalExpenses.toFixed(2)}
+                  {formatMoney(balanceData.totalExpenses)}
                 </p>
               </div>
               
@@ -195,7 +196,7 @@ const SalaryBalanceCard: React.FC<SalaryBalanceCardProps> = ({ estimates }) => {
                 <p className={`text-2xl font-bold ${
                   balanceData.balance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'
                 }`}>
-                  R$ {balanceData.balance.toFixed(2)}
+                  {formatMoney(balanceData.balance)}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   {balanceData.balance >= 0 ? 'Saldo positivo' : 'Saldo negativo'}
@@ -210,7 +211,7 @@ const SalaryBalanceCard: React.FC<SalaryBalanceCardProps> = ({ estimates }) => {
               <div className="flex items-center space-x-2">
                 <TrendingDown className="h-5 w-5 text-red-500 dark:text-red-400" />
                 <span className="text-sm font-medium text-red-800 dark:text-red-300">
-                  Atenção: Seus gastos recorrentes excedem sua receita em R$ {Math.abs(balanceData.balance).toFixed(2)}
+                  Atenção: Seus gastos recorrentes excedem sua receita em {formatMoney(Math.abs(balanceData.balance))}
                 </span>
               </div>
               <p className="text-xs text-red-600 dark:text-red-400 mt-1">

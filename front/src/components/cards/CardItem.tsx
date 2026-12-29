@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card } from '../../types/card';
 import { CreditCard, Calendar } from 'lucide-react';
+import { formatDay, formatMoney } from '../../utils/format';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -41,7 +42,7 @@ const CardItem: React.FC<CardItemProps> = ({ card, onClick }) => {
       <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full -ml-12 -mb-12 group-hover:scale-125 transition-transform duration-500"></div>
       
       {/* Content */}
-      <div className="relative p-6 h-full min-h-[200px] flex flex-col justify-between">
+      <div className="relative p-5 sm:p-6 h-full min-h-[160px] sm:min-h-[200px] flex flex-col justify-between">
         <div className="flex justify-between items-start">
           <div className="flex-1">
             <div className={`inline-block px-3 py-1 rounded-full ${selectedColor.accent} backdrop-blur-sm mb-3`}>
@@ -58,11 +59,23 @@ const CardItem: React.FC<CardItemProps> = ({ card, onClick }) => {
         
         <div className="mt-auto pt-4 border-t border-white/20">
           <div className="flex items-center text-white/80">
-            <Calendar className="h-4 w-4 mr-2" />
-            <div>
-              <p className="text-xs opacity-75">Criado em</p>
-              <p className="text-sm font-medium">{formattedDate}</p>
-            </div>
+            <Calendar className="h-4 w-4 mr-2 flex-shrink-0" />
+            {card.fatura_aberta ? (
+              <div className="flex flex-1 flex-wrap items-end justify-between gap-x-3 gap-y-1">
+                <div>
+                  <p className="text-xs opacity-75">Próxima fatura</p>
+                  <p className="text-sm font-medium">
+                    {card.fatura_aberta.nome}, vence {formatDay(card.fatura_aberta.data_vencimento).slice(0, 5)}
+                  </p>
+                </div>
+                <p className="text-xl font-bold text-white">{formatMoney(card.fatura_aberta.total)}</p>
+              </div>
+            ) : (
+              <div>
+                <p className="text-xs opacity-75">Criado em</p>
+                <p className="text-sm font-medium">{formattedDate}</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

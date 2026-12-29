@@ -1,26 +1,14 @@
-import api from './api';
 import { PurchaseResponse, TotalPurchaseResponse } from '../types/purchase';
+import { day, monthKey, PAID } from '../offline/domain';
+import { enqueue, getView, resolveId } from '../offline/sync';
+import { PurchaseInput, PurchaseUpdate } from '../offline/types';
+import { formatMoney } from '../utils/format';
+import { paginate } from './paginate';
 
-interface CreatePurchaseData {
-  nome: string;
-  descricao?: string;
-  local_compra?: string;
-  categoria_id: string;
-  valor_parcela: number;
-  parcela_atual: number;
-  quantidade_parcelas: number;
-  fatura_id: string;
-  data_compra: string;
-}
-
-interface UpdatePurchaseData {
-  nome?: string;
-  descricao?: string;
-  local_compra?: string;
-  categoria_id?: string;
-  valor_parcela?: number;
-  data_compra?: string;
-}
+const describe = async (id: string) => {
+  const { purchases } = await getView();
+  return purchases.find((p) => p.id === id)?.nome ?? '';
+};
 
 export const purchaseService = {
   getPurchasesByInvoiceId: async (
@@ -29,90 +17,98 @@ export const purchaseService = {
     offset = 0,
     getTotal = false
   ): Promise<PurchaseResponse> => {
-    try {
-      const params = new URLSearchParams();
-      
-      params.append('fatura_id', invoiceId);
-      if (limit) params.append('limit', limit.toString());
-      if (offset) params.append('offset', offset.toString());
-      if (getTotal) params.append('total', 'true');
-      
-      const response = await api.get<PurchaseResponse>('/cadastros/compras', { params });
-      return response.data;
-    } catch (error) {
-      console.error(`Error fetching purchases for invoice ${invoiceId}:`, error);
-      throw error;
-    }
+    const { purchases } = await getView();
+    const id = await resolveId(invoiceId);
+    const filtered = purchases
+      .filter((p) => p.fatura_id === id)
+      .sort(
+        (a, b) =>
+          day(b.data_compra).localeCompare(day(a.data_compra)) ||
+          (b.data_criacao ?? '').localeCompare(a.data_criacao ?? '')
+      );
+    return paginate(filtered, limit, offset, getTotal);
   },
 
+  /** Atenção: como na API, `pago: true` soma as pendentes e `pago: false` as pagas. */
   getTotalPurchases: async (
     dataEspecifica?: string,
     ultimaParcela?: boolean,
     pago?: boolean,
     categoria_id?: string
   ): Promise<TotalPurchaseResponse> => {
-    try {
-      const params = new URLSearchParams();
-      
-      if (dataEspecifica) params.append('data_especifica', dataEspecifica);
-      if (ultimaParcela !== undefined) params.append('ultima_parcela', ultimaParcela.toString());
-      if (pago !== undefined) params.append('pago', pago.toString());
-      if (categoria_id) params.append('categoria_id', categoria_id);
-      
-      const response = await api.get<TotalPurchaseResponse>('/cadastros/compras/total', { params });
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching total purchases:', error);
-      throw error;
+    if (ultimaParcela !== undefined && !dataEspecifica) {
+      throw new Error('Informe o mês/ano para filtrar pela última parcela');
     }
+    const { purchases, invoices } = await getView();
+    const byId = new Map(invoices.map((i) => [i.id, i]));
+    const month = dataEspecifica && `${dataEspecifica.slice(3)}-${dataEspecifica.slice(0, 2)}`;
+    const total = purchases.reduce((sum, p) => {
+      const invoice = byId.get(p.fatura_id);
+      const matches =
+        !!invoice &&
+        (!month || monthKey(invoice.data_vencimento) === month) &&
+        (ultimaParcela === undefined || (p.parcela_atual === p.quantidade_parcelas) === ultimaParcela) &&
+        (pago === undefined || (invoice.status !== PAID) === pago) &&
+        (!categoria_id || p.categoria_id === categoria_id);
+      return matches ? sum + (p.valor_parcela ?? 0) : sum;
+    }, 0);
+    return { total: formatMoney(total) };
   },
 
-  createPurchase: async (invoiceId: string, data: CreatePurchaseData): Promise<void> => {
-    try {
-      await api.post(`/cadastros/fatura/${invoiceId}/compras`, data);
-    } catch (error) {
-      console.error('Error creating purchase:', error);
-      throw error;
+  createPurchase: async (invoiceId: string, data: PurchaseInput): Promise<void> => {
+    const { invoices } = await getView();
+    const id = await resolveId(invoiceId);
+    const invoice = invoices.find((i) => i.id === id);
+    if (!invoice) throw new Error('Fatura não encontrada');
+    if (day(invoice.data_vencimento) < data.data_compra) {
+      throw new Error('A data da compra não pode ser depois do vencimento da fatura');
     }
+    const { nome, descricao, local_compra, categoria_id, valor_parcela, parcela_atual, quantidade_parcelas, data_compra } = data;
+    const installments = quantidade_parcelas > 1 ? ` em ${quantidade_parcelas}x` : '';
+    await enqueue(
+      {
+        type: 'createPurchase',
+        data: {
+          invoiceId: id,
+          purchase: { nome, descricao, local_compra, categoria_id, valor_parcela, parcela_atual, quantidade_parcelas, data_compra },
+        },
+      },
+      `Nova compra: ${nome}, ${formatMoney(valor_parcela)}${installments}`
+    );
   },
 
-  updatePurchase: async (purchaseId: string, updateAllInstallments: boolean, data: UpdatePurchaseData): Promise<void> => {
-    try {
-      await api.put(`/cadastros/compra/${purchaseId}/${updateAllInstallments}`, data);
-    } catch (error) {
-      console.error('Error updating purchase:', error);
-      throw error;
-    }
+  updatePurchase: async (purchaseId: string, updateAllInstallments: boolean, data: PurchaseUpdate): Promise<void> => {
+    await enqueue(
+      { type: 'updatePurchase', data: { id: purchaseId, all: updateAllInstallments, changes: data } },
+      `Compra editada: ${data.nome ?? (await describe(purchaseId))}`
+    );
   },
 
   deletePurchase: async (purchaseId: string, removeAllInstallments: boolean): Promise<void> => {
-    try {
-      await api.delete(`/cadastros/compra/${purchaseId}/${removeAllInstallments}`);
-    } catch (error) {
-      console.error('Error deleting purchase:', error);
-      throw error;
-    }
+    const label = `Compra removida: ${await describe(purchaseId)}`;
+    await enqueue({ type: 'deletePurchase', data: { id: purchaseId, all: removeAllInstallments } }, label);
   },
 
   getAvailableInstallments: async (invoiceId: string, purchaseGroupId: string): Promise<number[]> => {
-    try {
-      const response = await api.get<number[]>(`/cadastros/fatura/${invoiceId}/compras/antecipar/${purchaseGroupId}/parcelas`);
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching available installments:', error);
-      throw error;
-    }
+    const { purchases, invoices } = await getView();
+    const id = await resolveId(invoiceId);
+    const dueOf = new Map(invoices.map((i) => [i.id, day(i.data_vencimento)]));
+    const target = dueOf.get(id) ?? '';
+    return purchases
+      .filter((p) => p.agrupamento_id === purchaseGroupId && (dueOf.get(p.fatura_id) ?? '') > target)
+      .map((p) => p.parcela_atual!)
+      .sort((a, b) => a - b);
   },
 
   anticipateInstallments: async (invoiceId: string, parcelas: number[], identificadorCompra: string): Promise<void> => {
-    try {
-      await api.put(`/cadastros/fatura/${invoiceId}/compras/antecipar`, {
-        parcelas,
-        identificador_compra: identificadorCompra
-      });
-    } catch (error) {
-      console.error('Error anticipating installments:', error);
-      throw error;
-    }
+    const { purchases } = await getView();
+    const name = purchases.find((p) => p.agrupamento_id === identificadorCompra)?.nome ?? '';
+    await enqueue(
+      {
+        type: 'anticipate',
+        data: { invoiceId: await resolveId(invoiceId), groupId: identificadorCompra, installments: parcelas },
+      },
+      `Parcelas antecipadas: ${name}`
+    );
   },
 };

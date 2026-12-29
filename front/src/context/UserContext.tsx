@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, ReactNode } from 'react';
 import { User } from '../types/user';
 import { userService } from '../services/userService';
 import { useAuth } from './AuthContext';
+import { errorMessage } from '../utils/format';
 
 interface UserContextType {
   user: User | null;
@@ -57,7 +58,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setUser({ ...user, email: emailNovo });
       }
     } catch (err) {
-      setError('Erro ao atualizar dados do usuário');
+      setError(errorMessage(err, 'Erro ao atualizar dados do usuário'));
       throw err;
     } finally {
       setIsLoading(false);

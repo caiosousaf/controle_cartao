@@ -14,8 +14,13 @@ import {
   Sun,
   Tag,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Plus
 } from 'lucide-react';
+import QuickPurchase from '../purchases/QuickPurchase';
+import SyncChip from '../sync/SyncChip';
+import { notifyData } from '../../offline/sync';
+import { useSyncStatus } from '../../offline/useOffline';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -31,10 +36,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     return saved === 'true';
   });
   const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return document.documentElement.classList.contains('dark');
-    }
-    return false;
+    const saved = localStorage.getItem('theme');
+    return saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
   useEffect(() => {
@@ -47,17 +50,33 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     }
   }, [isDark]);
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-      setIsDark(true);
-    }
-  }, []);
+  const { pending, failed } = useSyncStatus();
+  const [quickOpen, setQuickOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
-  const handleLogout = () => {
-    logout();
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const handleSaved = (message: string) => {
+    setQuickOpen(false);
+    setToast(message);
+    notifyData();
+  };
+
+  const handleLogout = async () => {
+    const unsent = pending.length + failed.length;
+    if (
+      unsent > 0 &&
+      !window.confirm(
+        `${unsent === 1 ? '1 alteração ainda não foi enviada' : `${unsent} alterações ainda não foram enviadas`} ao servidor e será perdida se você sair. Sair mesmo assim?`
+      )
+    ) {
+      return;
+    }
+    await logout();
     navigate('/login');
   };
 
@@ -192,8 +211,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
 
       {/* Mobile Sidebar */}
       <div 
-        className={`fixed inset-y-0 left-0 w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 shadow-2xl z-50 transform transition duration-300 ease-in-out lg:hidden ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 left-0 w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 z-50 transform transition duration-300 ease-in-out lg:hidden ${
+          sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
         <div className="h-16 flex items-center justify-between px-6 border-b border-gray-200 dark:border-gray-800">
@@ -266,13 +285,21 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               </Link>
             </div>
           </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-3 w-full inline-flex items-center justify-center px-4 py-3 text-sm font-medium rounded-xl text-red-700 dark:text-red-300 border border-red-200 dark:border-red-900 hover:bg-red-50 dark:hover:bg-red-900/20"
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Sair
+          </button>
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Header */}
-        <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-sm sticky top-0 z-10">
+        <header className="pt-[env(safe-area-inset-top)] bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-sm sticky top-0 z-10">
           <div className="px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between h-16 items-center">
               <div className="flex items-center">
@@ -287,8 +314,17 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               </div>
               
               <div className="flex items-center space-x-3">
+                <SyncChip />
+                <button
+                  onClick={() => setQuickOpen(true)}
+                  className="hidden lg:inline-flex items-center px-4 py-2 text-sm font-semibold rounded-xl text-white bg-blue-600 hover:bg-blue-700"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Lançar compra
+                </button>
                 <button
                   onClick={toggleTheme}
+                  aria-label={isDark ? 'Usar tema claro' : 'Usar tema escuro'}
                   className="p-2.5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   {isDark ? (
@@ -322,14 +358,59 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
 
         {/* Main content */}
         <main className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900">
-          <div className="py-8 px-4 sm:px-6 lg:px-8">
+          <div className="pt-5 pb-28 sm:pt-8 lg:pb-8 px-4 sm:px-6 lg:px-8">
             {children}
           </div>
         </main>
       </div>
+
+      {/* Barra inferior no celular */}
+      <nav
+        aria-label="Navegação principal"
+        className="lg:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-center bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 pb-[env(safe-area-inset-bottom)]"
+      >
+        <TabLink to="/" icon={Home} label="Início" isActive={isActive('/')} />
+        <TabLink to="/analytics" icon={BarChart3} label="Análise" isActive={isActive('/analytics')} />
+        <div className="flex justify-center">
+          <button
+            onClick={() => setQuickOpen(true)}
+            aria-label="Lançar compra"
+            className="-mt-6 p-4 rounded-full text-white bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg ring-4 ring-gray-50 dark:ring-gray-900 active:scale-95 transition-transform"
+          >
+            <Plus className="h-7 w-7" />
+          </button>
+        </div>
+        <TabLink to="/recurring" icon={RepeatIcon} label="Recorrentes" isActive={isActive('/recurring')} />
+        <TabLink to="/categories" icon={Tag} label="Categorias" isActive={isActive('/categories')} />
+      </nav>
+
+      {quickOpen && <QuickPurchase onClose={() => setQuickOpen(false)} onSaved={handleSaved} />}
+      {toast && (
+        <div
+          role="status"
+          className="pointer-events-none fixed z-40 inset-x-4 bottom-24 lg:bottom-8 mx-auto max-w-sm px-4 py-3 rounded-xl text-sm font-medium text-center text-white bg-gray-900 dark:bg-gray-700 shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
     </div>
   );
 };
+
+const TabLink: React.FC<{ to: string; icon: React.ElementType; label: string; isActive: boolean }> = ({
+  to, icon: Icon, label, isActive,
+}) => (
+  <Link
+    to={to}
+    aria-current={isActive ? 'page' : undefined}
+    className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
+      isActive ? 'text-blue-600 dark:text-blue-400' : 'text-gray-500 dark:text-gray-400'
+    }`}
+  >
+    <Icon className="h-5 w-5" />
+    {label}
+  </Link>
+);
 
 // NavLink Component
 interface NavLinkProps {
