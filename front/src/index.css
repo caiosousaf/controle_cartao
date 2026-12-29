@@ -3,19 +3,12 @@
 @tailwind utilities;
 
 @layer base {
-  /* No celular, aumenta tudo na mesma proporção: textos, botões e espaços. */
-  @media (max-width: 1023px) {
-    html {
-      font-size: 112.5%;
-    }
-  }
-
   /* Abaixo de 16px o iPhone dá zoom sozinho ao tocar no campo. */
   @media (max-width: 1023px) {
     input,
     select,
     textarea {
-      font-size: 1rem !important;
+      font-size: max(16px, 1rem) !important;
     }
   }
 }

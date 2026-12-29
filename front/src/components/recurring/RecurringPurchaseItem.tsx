@@ -103,7 +103,7 @@ const RecurringPurchaseItem: React.FC<RecurringPurchaseItemProps> = ({ purchase,
           </div>
 
           <div className="flex flex-col items-end ml-4">
-            <span className="text-2xl font-bold text-gray-900 dark:text-white">
+            <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
               {formatMoney(purchase.valor_parcela)}
             </span>
             <span className="text-sm text-gray-600 dark:text-gray-400">por mês</span>

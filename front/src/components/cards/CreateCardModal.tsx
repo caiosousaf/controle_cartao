@@ -52,7 +52,7 @@ const CreateCardModal: React.FC<CreateCardModalProps> = ({
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-3">
               <CreditCard className="h-6 w-6 text-blue-600" />
-              <h2 className="text-2xl font-bold text-gray-900">Novo Cartão</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Novo Cartão</h2>
             </div>
             <button
               onClick={onClose}

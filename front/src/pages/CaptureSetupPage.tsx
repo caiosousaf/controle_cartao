@@ -77,7 +77,7 @@ const CaptureSetupPage: React.FC = () => {
         <Link to="/review" aria-label="Voltar" className="p-2 -ml-2 text-gray-600 dark:text-gray-400">
           <ArrowLeft className="h-6 w-6" />
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Captura automática</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Captura automática</h1>
       </div>
 
       <section className={box}>

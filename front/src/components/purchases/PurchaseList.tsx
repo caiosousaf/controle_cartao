@@ -66,7 +66,7 @@ const PurchaseList: React.FC<PurchaseListProps> = ({ invoiceId }) => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-800 dark:text-white">Compras</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-800 dark:text-white">Compras</h2>
         <div className="flex flex-col items-end">
           <p className="text-sm text-gray-500 dark:text-gray-400">
             {totalPurchases} {totalPurchases === 1 ? 'compra' : 'compras'} encontradas

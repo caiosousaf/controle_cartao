@@ -22,7 +22,7 @@ const SyncChip: React.FC = () => {
     Icon = RefreshCw;
     text = 'Sincronizando';
     color = 'text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30';
-  } else if (problem || waiting > 0) {
+  } else if (waiting > 0 || problem) {
     Icon = CloudOff;
     text = waiting > 0 ? `${waiting} a enviar` : 'Offline';
     color = 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30';

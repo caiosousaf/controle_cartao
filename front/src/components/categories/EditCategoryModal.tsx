@@ -68,7 +68,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-3">
               <Tag className="h-6 w-6 text-blue-600" />
-              <h2 className="text-2xl font-bold text-gray-900">Editar Categoria</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Editar Categoria</h2>
             </div>
             <button
               onClick={handleClose}

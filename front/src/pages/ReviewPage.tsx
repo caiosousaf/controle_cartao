@@ -33,7 +33,7 @@ const ReviewPage: React.FC = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Para revisar</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Para revisar</h1>
         <Link
           to="/capture"
           className="inline-flex items-center px-3 py-2 text-sm font-medium rounded-xl text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600"

@@ -42,13 +42,13 @@ const CardItem: React.FC<CardItemProps> = ({ card, onClick }) => {
       <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full -ml-12 -mb-12 group-hover:scale-125 transition-transform duration-500"></div>
       
       {/* Content */}
-      <div className="relative p-5 sm:p-6 h-full min-h-[160px] sm:min-h-[200px] flex flex-col justify-between">
+      <div className="relative p-4 sm:p-6 h-full min-h-[128px] sm:min-h-[200px] flex flex-col justify-between">
         <div className="flex justify-between items-start">
           <div className="flex-1">
             <div className={`inline-block px-3 py-1 rounded-full ${selectedColor.accent} backdrop-blur-sm mb-3`}>
               <p className="text-xs font-semibold text-white/90 uppercase tracking-wide">Cartão</p>
             </div>
-            <h3 className="text-2xl font-bold text-white mb-1 leading-tight">
+            <h3 className="text-xl sm:text-2xl font-bold text-white mb-1 leading-tight">
               {card.nome || 'Cartão sem nome'}
             </h3>
           </div>
@@ -57,7 +57,7 @@ const CardItem: React.FC<CardItemProps> = ({ card, onClick }) => {
           </div>
         </div>
         
-        <div className="mt-auto pt-4 border-t border-white/20">
+        <div className="mt-auto pt-3 sm:pt-4 border-t border-white/20">
           <div className="flex items-center text-white/80">
             <Calendar className="h-4 w-4 mr-2 flex-shrink-0" />
             {card.fatura_aberta ? (

@@ -47,7 +47,7 @@ async function mapLimited<A, B>(items: A[], task: (item: A) => Promise<B>): Prom
 }
 
 /** A captura é opcional: sem a tabela ou com a API antiga, o resto continua sincronizando. */
-async function fetchCaptures(): Promise<Capture[]> {
+export async function fetchCaptures(): Promise<Capture[]> {
   try {
     const { data } = await api.get<{ dados?: Capture[] }>('/cadastros/capturas');
     return Array.isArray(data?.dados) ? data.dados : [];
