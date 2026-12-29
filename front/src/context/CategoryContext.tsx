@@ -1,7 +1,8 @@
-import React, { createContext, useState, useContext, ReactNode } from 'react';
+import React, { createContext, useState, useContext, useRef, ReactNode } from 'react';
 import { Category } from '../types/category';
 import { categoryService } from '../services/categoryService';
 import { useAuth } from './AuthContext';
+import { useDataRefresh } from '../offline/useOffline';
 
 interface CategoryContextType {
   categories: Category[];
@@ -31,6 +32,7 @@ export const CategoryProvider: React.FC<{ children: ReactNode }> = ({ children }
   const fetchCategories = async (limit = 10, offset = 0, ativo?: boolean) => {
     if (!isAuthenticated) return;
     
+    lastQuery.current = { limit: offset + limit, ativo };
     setIsLoading(true);
     setError(null);
     
@@ -57,6 +59,24 @@ export const CategoryProvider: React.FC<{ children: ReactNode }> = ({ children }
     }
   };
 
+  const lastQuery = useRef<{ limit: number; ativo?: boolean }>({ limit: 10 });
+
+  // Mantém o filtro escolhido e a quantidade já carregada.
+  const refresh = async () => {
+    const { limit, ativo } = lastQuery.current;
+    try {
+      const response = await categoryService.getCategories(limit, 0, false, ativo);
+      setCategories(response.dados);
+      setHasMore(response.prox || false);
+      setError(null);
+      await fetchTotalCategories(ativo);
+    } catch (err) {
+      console.error('Error refreshing categories:', err);
+    }
+  };
+
+  useDataRefresh(refresh);
+
   const fetchTotalCategories = async (ativo?: boolean) => {
     if (!isAuthenticated) return;
     
@@ -77,7 +97,7 @@ export const CategoryProvider: React.FC<{ children: ReactNode }> = ({ children }
     try {
       await categoryService.createCategory({ nome: name });
       // Refresh the list
-      await fetchCategories();
+      await refresh();
     } catch (err) {
       setError('Erro ao criar categoria');
       throw err;
@@ -95,7 +115,7 @@ export const CategoryProvider: React.FC<{ children: ReactNode }> = ({ children }
     try {
       await categoryService.updateCategory(categoryId, { nome: name });
       // Refresh the list
-      await fetchCategories();
+      await refresh();
     } catch (err) {
       setError('Erro ao atualizar categoria');
       throw err;
@@ -113,7 +133,7 @@ export const CategoryProvider: React.FC<{ children: ReactNode }> = ({ children }
     try {
       await categoryService.deactivateCategory(categoryId);
       // Refresh the list
-      await fetchCategories();
+      await refresh();
     } catch (err) {
       setError('Erro ao desativar categoria');
       throw err;
@@ -131,7 +151,7 @@ export const CategoryProvider: React.FC<{ children: ReactNode }> = ({ children }
     try {
       await categoryService.reactivateCategory(categoryId);
       // Refresh the list
-      await fetchCategories();
+      await refresh();
     } catch (err) {
       setError('Erro ao reativar categoria');
       throw err;

@@ -13,6 +13,7 @@ export interface Purchase {
   data_compra?: string;
   data_criacao?: string;
   agrupamento_id?: string;
+  recorrente?: boolean;
 }
 
 export interface PurchaseResponse {
@@ -22,7 +23,7 @@ export interface PurchaseResponse {
 }
 
 export interface TotalPurchaseResponse {
-  total: number;
+  total: string;
 }
 
 export interface PurchaseFilters {

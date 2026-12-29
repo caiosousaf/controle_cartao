@@ -1,23 +1,11 @@
 import api from './api';
 import { UserResponse, UpdateUserData } from '../types/user';
+import { getView, runOnline } from '../offline/sync';
 
 export const userService = {
-  getUser: async (): Promise<UserResponse> => {
-    try {
-      const response = await api.get<UserResponse>('/cadastros/usuario');
-      return response.data;
-    } catch (error) {
-      console.error('Error fetching user:', error);
-      throw error;
-    }
-  },
+  getUser: async (): Promise<UserResponse> => (await getView()).user ?? {},
 
-  updateUser: async (data: UpdateUserData): Promise<void> => {
-    try {
-      await api.put('/cadastros/usuarios/alterar/senha', data);
-    } catch (error) {
-      console.error('Error updating user:', error);
-      throw error;
-    }
-  }
+  // Trocar senha não pode ficar na fila: a senha ficaria guardada no aparelho.
+  updateUser: (data: UpdateUserData): Promise<void> =>
+    runOnline(() => api.put('/cadastros/usuarios/alterar/senha', data)),
 };

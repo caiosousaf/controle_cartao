@@ -5,14 +5,14 @@ import { useAuth } from '../context/AuthContext';
 import { CreditCard } from 'lucide-react';
 
 const LoginPage: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, needsLogin } = useAuth();
   const navigate = useNavigate();
   
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && !needsLogin) {
       navigate('/');
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, needsLogin, navigate]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-500 to-indigo-600 dark:from-blue-900 dark:to-indigo-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8">

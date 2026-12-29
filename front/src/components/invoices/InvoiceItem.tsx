@@ -1,5 +1,7 @@
 import React from "react";
 import { Invoice } from "../../types/invoice";
+import PendingBadge from "../sync/PendingBadge";
+import { formatMoney } from "../../utils/format";
 import { Check, Clock, Calendar, CreditCard } from "lucide-react";
 
 interface InvoiceItemProps {
@@ -30,12 +32,6 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({ invoice, onClick }) => {
   };
 
   const { color, icon: StatusIcon, text } = getStatusDetails();
-  const colorClasses = {
-    green: "bg-green-100 text-green-800",
-    amber: "bg-amber-100 text-amber-800",
-    gray: "bg-gray-100 text-gray-800",
-  };
-
   return (
     <div
       onClick={onClick}
@@ -48,10 +44,10 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({ invoice, onClick }) => {
         'from-gray-400 to-gray-600'
       }`}></div>
       
-      <div className="pl-5 pr-6 py-5">
+      <div className="pl-5 pr-4 sm:pr-6 py-4 sm:py-5">
         <div className="flex items-center justify-between">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-3 mb-2">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
                 {invoice.nome || "Fatura sem nome"}
               </h3>
@@ -67,6 +63,7 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({ invoice, onClick }) => {
                 <StatusIcon className="h-3 w-3 mr-1.5" />
                 {text}
               </span>
+              <PendingBadge id={invoice.id} />
             </div>
             
             <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
@@ -96,8 +93,12 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({ invoice, onClick }) => {
             </div>
           </div>
 
+          <p className="ml-3 flex-shrink-0 text-lg font-bold text-gray-900 dark:text-white">
+            {formatMoney(invoice.total)}
+          </p>
+
           {/* Arrow indicator */}
-          <div className="ml-4 flex-shrink-0">
+          <div className="ml-4 flex-shrink-0 hidden sm:block">
             <div className="p-2 rounded-lg bg-gray-100 dark:bg-gray-700 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 transition-colors">
               <svg className="w-5 h-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />

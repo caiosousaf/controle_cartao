@@ -11,6 +11,15 @@ import (
 
 var jwtKey = []byte(os.Getenv("JWT_KEY"))
 
+// validadeToken é por quanto tempo o login vale. Padrão de 12 horas, ajustável por JWT_VALIDADE_HORAS
+func validadeToken() time.Duration {
+	if horas, err := strconv.Atoi(os.Getenv("JWT_VALIDADE_HORAS")); err == nil && horas > 0 {
+		return time.Duration(horas) * time.Hour
+	}
+
+	return 12 * time.Hour
+}
+
 // GerarJWT é responstável por gerar o token JWT
 func GerarJWT(nome string, idUsuario *uuid.UUID) (string, error) {
 	dataAtual := time.Now()
@@ -19,7 +28,7 @@ func GerarJWT(nome string, idUsuario *uuid.UUID) (string, error) {
 	claims := CustomClaims{
 		"controle_cartao",
 		jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(12 * time.Hour)),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(validadeToken())),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			NotBefore: jwt.NewNumericDate(time.Now()),
 			Issuer:    strconv.Itoa(int(dataAtual.Unix())),

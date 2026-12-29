@@ -5,11 +5,12 @@ import { usePurchases } from "../context/PurchaseContext";
 import PurchaseList from "../components/purchases/PurchaseList";
 import CreatePurchaseModal from "../components/purchases/CreatePurchaseModal";
 import PayInvoiceModal from "../components/invoices/PayInvoiceModal";
+import { invoiceService } from "../services/invoiceService";
 import { ArrowLeft, Receipt, Calendar, Check, Clock, Plus } from "lucide-react";
 
 const InvoiceDetailsPage: React.FC = () => {
   const { invoiceId } = useParams<{ invoiceId: string }>();
-  const { invoices, selectedInvoice, selectInvoice, updateSelectedInvoice } = useInvoices();
+  const { selectedInvoice, selectInvoice, updateSelectedInvoice } = useInvoices();
   const { clearPurchases, fetchPurchasesByInvoiceId } = usePurchases();
   const navigate = useNavigate();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -22,17 +23,16 @@ const InvoiceDetailsPage: React.FC = () => {
       return;
     }
 
-    // If we already have invoices loaded, find the matching invoice
-    const invoice = invoices.find((i) => i.id === invoiceId);
-    if (invoice) {
-      selectInvoice(invoice);
-    }
+    invoiceService.getInvoice(invoiceId).then((invoice) => {
+      if (invoice) selectInvoice(invoice);
+      else navigate("/");
+    }).catch((err) => console.error("Error loading invoice:", err));
 
     // Cleanup when unmounting
     return () => {
       clearPurchases();
     };
-  }, [invoiceId, invoices]);
+  }, [invoiceId]);
 
   const handleBack = () => {
     if (selectedInvoice?.fatura_cartao_id) {
@@ -64,12 +64,6 @@ const InvoiceDetailsPage: React.FC = () => {
   };
 
   const { color, icon: StatusIcon, text } = getStatusDetails();
-  const colorClasses = {
-    green: "bg-green-100 text-green-800",
-    amber: "bg-amber-100 text-amber-800",
-    gray: "bg-gray-100 text-gray-800",
-  };
-
   const handlePurchaseCreated = () => {
     if (invoiceId) {
       fetchPurchasesByInvoiceId(invoiceId);
@@ -92,10 +86,10 @@ const InvoiceDetailsPage: React.FC = () => {
     selectedInvoice?.status?.toLowerCase() === "paid";
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <div className="relative">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 rounded-3xl opacity-50"></div>
-        <div className="relative px-8 py-12">
+        <div className="relative px-4 py-5 sm:px-8 sm:py-12">
           <div className="flex items-center gap-3 mb-4">
             <button
               onClick={handleBack}
@@ -106,7 +100,7 @@ const InvoiceDetailsPage: React.FC = () => {
             <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
               <Receipt className="h-6 w-6 text-white" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent">
               Detalhes da Fatura
             </h1>
           </div>
@@ -142,7 +136,7 @@ const InvoiceDetailsPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="mt-4 md:mt-0 flex items-center space-x-4">
+            <div className="mt-4 md:mt-0 flex flex-wrap items-center gap-4">
               {selectedInvoice.data_vencimento && (
                 <div className="flex items-center space-x-2 text-gray-700 dark:text-gray-300">
                   <Calendar className="h-5 w-5 text-gray-500 dark:text-gray-400" />

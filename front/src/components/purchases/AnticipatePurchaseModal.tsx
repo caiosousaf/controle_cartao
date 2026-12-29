@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { purchaseService } from '../../services/purchaseService';
 import { Purchase } from '../../types/purchase';
+import { errorMessage } from '../../utils/format';
 
 interface AnticipatePurchaseModalProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ const AnticipatePurchaseModal: React.FC<AnticipatePurchaseModalProps> = ({
       const installments = await purchaseService.getAvailableInstallments(invoiceId, purchase.agrupamento_id);
       setAvailableInstallments(installments);
     } catch (err) {
-      setError('Erro ao carregar parcelas disponíveis');
+      setError(errorMessage(err, 'Erro ao carregar parcelas disponíveis'));
       console.error('Error fetching available installments:', err);
     } finally {
       setIsLoadingInstallments(false);
@@ -79,7 +80,7 @@ const AnticipatePurchaseModal: React.FC<AnticipatePurchaseModalProps> = ({
       onPurchaseUpdated();
       onClose();
     } catch (err) {
-      setError('Erro ao antecipar parcelas');
+      setError(errorMessage(err, 'Erro ao antecipar parcelas'));
       console.error('Error anticipating installments:', err);
     } finally {
       setIsLoading(false);

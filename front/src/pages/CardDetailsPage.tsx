@@ -3,11 +3,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useCards } from '../context/CardContext';
 import { useInvoices } from '../context/InvoiceContext';
 import InvoiceList from '../components/invoices/InvoiceList';
+import { cardService } from '../services/cardService';
 import { ArrowLeft, CreditCard } from 'lucide-react';
 
 const CardDetailsPage: React.FC = () => {
   const { cardId } = useParams<{ cardId: string }>();
-  const { cards, selectedCard, selectCard } = useCards();
+  const { selectedCard, selectCard } = useCards();
   const { clearInvoices } = useInvoices();
   const navigate = useNavigate();
   
@@ -17,27 +18,26 @@ const CardDetailsPage: React.FC = () => {
       return;
     }
     
-    // If we already have cards loaded, find the matching card
-    const card = cards.find(c => c.id === cardId);
-    if (card) {
-      selectCard(card);
-    }
-    
+    cardService.getCard(cardId).then((card) => {
+      if (card) selectCard(card);
+      else navigate('/');
+    }).catch((err) => console.error('Error loading card:', err));
+
     // Cleanup when unmounting
     return () => {
       clearInvoices();
     };
-  }, [cardId, cards]);
+  }, [cardId]);
 
   const handleBack = () => {
     navigate('/');
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <div className="relative">
         <div className="absolute inset-0 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-800 dark:to-gray-900 rounded-3xl opacity-50"></div>
-        <div className="relative px-8 py-12">
+        <div className="relative px-4 py-5 sm:px-8 sm:py-12">
           <div className="flex items-center gap-3 mb-4">
             <button
               onClick={handleBack}
@@ -48,7 +48,7 @@ const CardDetailsPage: React.FC = () => {
             <div className="p-2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg">
               <CreditCard className="h-6 w-6 text-white" />
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-100 dark:to-white bg-clip-text text-transparent">
               Detalhes do Cartão
             </h1>
           </div>

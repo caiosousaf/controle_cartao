@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, AlertCircle } from 'lucide-react';
 import { recurringService } from '../../services/recurringService';
+import { errorMessage } from '../../utils/format';
 
 interface RegisterRecurringModalProps {
   isOpen: boolean;
@@ -25,7 +26,7 @@ const RegisterRecurringModal: React.FC<RegisterRecurringModalProps> = ({
       onRegistered();
       onClose();
     } catch (err) {
-      setError('Erro ao registrar compras recorrentes');
+      setError(errorMessage(err, 'Erro ao registrar compras recorrentes'));
     } finally {
       setIsLoading(false);
     }

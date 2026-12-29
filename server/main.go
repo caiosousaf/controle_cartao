@@ -15,6 +15,7 @@ func main() {
 	r := gin.Default()
 
 	r.Use(CORSMiddleware())
+	r.Use(middlewares.BancoIndisponivel())
 
 	RouterCadastro := r.Group("cadastros")
 	RouterCadastro.Use(middlewares.AuthMiddleware())

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, CreditCard } from 'lucide-react';
-import api from '../../services/api';
+import { cardService } from '../../services/cardService';
+import { errorMessage } from '../../utils/format';
 
 interface CreateCardModalProps {
   isOpen: boolean;
@@ -29,15 +30,13 @@ const CreateCardModal: React.FC<CreateCardModalProps> = ({
     setError(null);
 
     try {
-      await api.post('/cadastros/cartoes', {
-        nome: cardName
-      });
+      await cardService.createCard(cardName.trim());
       
       onCardCreated();
       onClose();
       setCardName('');
     } catch (err) {
-      setError('Erro ao criar cartão');
+      setError(errorMessage(err, 'Erro ao criar cartão'));
       console.error('Error creating card:', err);
     } finally {
       setIsLoading(false);

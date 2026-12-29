@@ -1,7 +1,9 @@
-import React, { createContext, useState, useContext, ReactNode } from 'react';
+import React, { createContext, useState, useContext, useRef, ReactNode } from 'react';
 import { Purchase, PurchaseFilters } from '../types/purchase';
 import { purchaseService } from '../services/purchaseService';
 import { useAuth } from './AuthContext';
+import { useDataRefresh } from '../offline/useOffline';
+import { errorMessage } from '../utils/format';
 
 interface PurchaseContextType {
   purchases: Purchase[];
@@ -9,7 +11,7 @@ interface PurchaseContextType {
   error: string | null;
   hasMore: boolean;
   totalPurchases: number;
-  totalAmount: number | null;
+  totalAmount: string | null;
   fetchPurchasesByInvoiceId: (invoiceId: string, limit?: number, offset?: number) => Promise<void>;
   fetchTotalPurchases: (filters?: PurchaseFilters) => Promise<void>;
   clearPurchases: () => void;
@@ -24,13 +26,14 @@ export const PurchaseProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [error, setError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [totalPurchases, setTotalPurchases] = useState(0);
-  const [totalAmount, setTotalAmount] = useState<number | null>(null);
+  const [totalAmount, setTotalAmount] = useState<string | null>(null);
   
   const { isAuthenticated } = useAuth();
 
   const fetchPurchasesByInvoiceId = async (invoiceId: string, limit = 10, offset = 0) => {
     if (!isAuthenticated || !invoiceId) return;
     
+    lastQuery.current = { invoiceId, limit: offset + limit };
     setIsLoading(true);
     setError(null);
     
@@ -56,6 +59,22 @@ export const PurchaseProvider: React.FC<{ children: ReactNode }> = ({ children }
       setIsLoading(false);
     }
   };
+
+  const lastQuery = useRef<{ invoiceId: string; limit: number } | null>(null);
+
+  useDataRefresh(async () => {
+    if (!lastQuery.current) return;
+    const { invoiceId, limit } = lastQuery.current;
+    try {
+      const response = await purchaseService.getPurchasesByInvoiceId(invoiceId, limit, 0);
+      setPurchases(response.dados);
+      setHasMore(response.prox || false);
+      setError(null);
+      await fetchTotalPurchasesCount(invoiceId);
+    } catch (err) {
+      console.error('Error refreshing purchases:', err);
+    }
+  });
 
   const fetchTotalPurchasesCount = async (invoiceId: string) => {
     if (!isAuthenticated || !invoiceId) return;
@@ -84,7 +103,7 @@ export const PurchaseProvider: React.FC<{ children: ReactNode }> = ({ children }
       
       setTotalAmount(response.total);
     } catch (err) {
-      setError('Erro ao calcular total de compras');
+      setError(errorMessage(err, 'Erro ao calcular total de compras'));
       console.error('Error fetching total purchases amount:', err);
     } finally {
       setIsLoading(false);
@@ -92,6 +111,7 @@ export const PurchaseProvider: React.FC<{ children: ReactNode }> = ({ children }
   };
 
   const clearPurchases = () => {
+    lastQuery.current = null;
     setPurchases([]);
     setTotalPurchases(0);
   };

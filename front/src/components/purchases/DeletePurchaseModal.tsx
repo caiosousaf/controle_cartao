@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Trash2, AlertTriangle } from 'lucide-react';
 import { purchaseService } from '../../services/purchaseService';
 import { Purchase } from '../../types/purchase';
+import { errorMessage } from '../../utils/format';
 
 interface DeletePurchaseModalProps {
   isOpen: boolean;
@@ -31,7 +32,7 @@ const DeletePurchaseModal: React.FC<DeletePurchaseModalProps> = ({
       onPurchaseDeleted();
       onClose();
     } catch (err) {
-      setError('Erro ao remover compra');
+      setError(errorMessage(err, 'Erro ao remover compra'));
     } finally {
       setIsLoading(false);
     }

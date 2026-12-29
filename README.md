@@ -17,6 +17,25 @@ Este é um projeto de controle financeiro focado em cartões de crédito e suas 
 - **Documentação**: [Swagger](https://swagger.io/) para API.
 - **Monitoramento**: A API será monitorada com [Prometheus](https://prometheus.io/).
 
+## Aplicativo no celular
+
+O front-end é um aplicativo instalável (PWA). Abra o site no celular e use "Instalar app" (Android/Chrome) ou
+Compartilhar > "Adicionar à Tela de Início" (iPhone/Safari).
+
+- As telas leem e gravam em um banco local (IndexedDB). Tudo o que é lançado entra em uma fila e é enviado quando o
+  servidor responde. O código fica em `front/src/offline`.
+- A sincronização roda com o app aberto: ao abrir, ao voltar para ele, quando a internet volta e a cada poucos minutos.
+- Registrar recorrentes na fatura e trocar senha precisam de conexão.
+
+### Variáveis opcionais da API
+
+| Variável | Para que serve |
+| --- | --- |
+| `AIVEN_TOKEN`, `AIVEN_PROJECT`, `AIVEN_SERVICE` | Religar o banco na Aiven quando a API o encontra desligado |
+| `JWT_VALIDADE_HORAS` | Duração do login (padrão: 12) |
+
+Para apontar o front-end para outra API em desenvolvimento: `VITE_API_URL=http://localhost:8080 npm run dev`.
+
 ## Como Executar
 
 1. **Clone o repositório**:

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Tag } from 'lucide-react';
 import { useCategories } from '../../context/CategoryContext';
+import { errorMessage } from '../../utils/format';
 
 interface CreateCategoryModalProps {
   isOpen: boolean;
@@ -32,7 +33,7 @@ const CreateCategoryModal: React.FC<CreateCategoryModalProps> = ({
       onClose();
       setCategoryName('');
     } catch (err) {
-      setError('Erro ao criar categoria');
+      setError(errorMessage(err, 'Erro ao criar categoria'));
       console.error('Error creating category:', err);
     } finally {
       setIsLoading(false);

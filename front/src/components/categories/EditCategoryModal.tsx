@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Tag } from 'lucide-react';
 import { useCategories } from '../../context/CategoryContext';
 import { Category } from '../../types/category';
+import { errorMessage } from '../../utils/format';
 
 interface EditCategoryModalProps {
   isOpen: boolean;
@@ -45,7 +46,7 @@ const EditCategoryModal: React.FC<EditCategoryModalProps> = ({
       await updateCategory(category.id, categoryName.trim());
       onClose();
     } catch (err) {
-      setError('Erro ao atualizar categoria');
+      setError(errorMessage(err, 'Erro ao atualizar categoria'));
       console.error('Error updating category:', err);
     } finally {
       setIsLoading(false);

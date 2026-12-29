@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { X, ShoppingBag, AlertTriangle } from 'lucide-react';
 import { categoryService } from '../../services/categoryService';
 import { purchaseService } from '../../services/purchaseService';
-import { format } from 'date-fns';
 import { Category } from '../../types/category';
 import { Purchase } from '../../types/purchase';
+import { errorMessage } from '../../utils/format';
 
 interface EditPurchaseModalProps {
   isOpen: boolean;
@@ -43,17 +43,18 @@ const EditPurchaseModal: React.FC<EditPurchaseModalProps> = ({
         local_compra: purchase.local_compra || '',
         categoria_id: purchase.categoria_id || '',
         valor_parcela: purchase.valor_parcela?.toString() || '',
-        data_compra: purchase.data_compra ? format(new Date(purchase.data_compra), 'yyyy-MM-dd') : ''
+        data_compra: purchase.data_compra?.slice(0, 10) || ''
       });
     }
-  }, [isOpen, purchase]);
+    // Só ao abrir: uma sincronização no meio da edição não pode apagar o que foi digitado.
+  }, [isOpen]);
 
   const fetchCategories = async () => {
     try {
       const response = await categoryService.getCategories(100000, 0, false, true);
       setCategories(response.dados);
     } catch (err) {
-      setError('Erro ao carregar categorias');
+      setError(errorMessage(err, 'Erro ao carregar categorias'));
     }
   };
 
@@ -110,7 +111,7 @@ const EditPurchaseModal: React.FC<EditPurchaseModalProps> = ({
       onPurchaseUpdated();
       onClose();
     } catch (err) {
-      setError('Erro ao atualizar compra');
+      setError(errorMessage(err, 'Erro ao atualizar compra'));
     } finally {
       setIsLoading(false);
       setShowConfirmation(false);
