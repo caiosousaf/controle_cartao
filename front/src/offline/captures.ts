@@ -31,8 +31,9 @@ export interface CaptureSuggestion extends ParsedCapture {
   categoryId?: string;
 }
 
-const plain = (text = '') =>
-  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+// A API devolve null para campos vazios, e não só ausentes.
+const plain = (text?: string | null) =>
+  (text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 /** "1.234,56", "1,234.56", "12,5", "R$ 30" -> centavos */
 export function parseMoney(text?: string): number | undefined {

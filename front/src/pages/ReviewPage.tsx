@@ -14,7 +14,7 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 const ReviewPage: React.FC = () => {
-  const { captures } = usePendingCaptures();
+  const { captures, error } = usePendingCaptures();
   const [cards, setCards] = useState<Card[]>([]);
   const [open, setOpen] = useState<CaptureSuggestion | null>(null);
   const [discarding, setDiscarding] = useState<string | null>(null);
@@ -43,7 +43,13 @@ const ReviewPage: React.FC = () => {
         </Link>
       </div>
 
-      {captures?.length === 0 && (
+      {error && (
+        <p role="alert" className="p-4 rounded-xl text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/20">
+          Não foi possível mostrar as compras capturadas. Elas continuam guardadas.
+        </p>
+      )}
+
+      {!error && captures?.length === 0 && (
         <div className="flex flex-col items-center p-8 text-center bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
           <Inbox className="h-12 w-12 text-gray-400 mb-3" />
           <p className="font-medium text-gray-900 dark:text-white">Nada para revisar</p>
