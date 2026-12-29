@@ -14,6 +14,8 @@ export interface ParsedCapture {
   installments: number;
   /** Final do cartão. */
   lastDigits?: string;
+  /** Nome do cartão, quando a notificação traz. */
+  cardName?: string;
   declined: boolean;
 }
 
@@ -55,6 +57,21 @@ const STORE =
 const GENERIC_TITLE =
   /(compra|pagamento|transacao|aprovad|cartao|credito|debito|wallet|carteira|google|banco|notificacao|nubank|itau|inter\b|bradesco|santander|c6|caixa|r\$)/;
 
+// Samsung Wallet: o título é o cartão, e o texto é só "LOJA R$ 7,50".
+const STORE_AND_VALUE = /^(.+?)\s+R\$\s*\d[\d.,]*$/;
+const SENTENCE = /(compra|pagamento|transacao|aprovad|fatura|limite|saldo|cartao|credito|debito)/;
+
+function parseWalletLine(text: string): { store: string; cardName?: string } | undefined {
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const last = lines[lines.length - 1] ?? '';
+  const store = last.match(STORE_AND_VALUE)?.[1];
+  if (!store || lines.length > 2 || SENTENCE.test(plain(store))) return undefined;
+  return { store, cardName: lines.length === 2 ? lines[0] : undefined };
+}
+
+/** "MP*QUENTINHA" -> "QUENTINHA": o prefixo é da maquininha, não da loja. */
+const withoutAcquirer = (store?: string) => store?.replace(/^[A-Z0-9]{2,6}\s?\*\s?(?=\S{2})/i, '');
+
 export function parseCapture(capture: Capture): ParsedCapture {
   const text = capture.texto ?? '';
   const installmentsMatch = text.match(INSTALLMENTS);
@@ -67,7 +84,8 @@ export function parseCapture(capture: Capture): ParsedCapture {
     if (cents && PER_INSTALLMENT.test(text)) cents *= installments;
   }
 
-  let store = capture.loja?.trim();
+  const wallet = parseWalletLine(text);
+  let store = capture.loja?.trim() || wallet?.store;
   if (!store) {
     store = [...text.matchAll(STORE)].map((m) => m[1].trim()).find((s) => s.length > 1);
   }
@@ -82,6 +100,7 @@ export function parseCapture(capture: Capture): ParsedCapture {
     store: store || undefined,
     installments,
     lastDigits: `${text}\n${capture.cartao ?? ''}`.match(LAST_DIGITS)?.[1],
+    cardName: capture.cartao || wallet?.cardName,
     declined: DECLINED.test(plain(text)),
   };
 }
@@ -104,10 +123,10 @@ export function rememberCard(keys: string[], cardId: string) {
   localStorage.setItem(RULES, JSON.stringify(rules));
 }
 
-function cardKeys(capture: Capture, lastDigits?: string): string[] {
+function cardKeys(capture: Capture, lastDigits?: string, cardName = capture.cartao): string[] {
   const keys: string[] = [];
   if (lastDigits) keys.push(`final:${lastDigits}`);
-  if (capture.cartao) keys.push(`nome:${plain(capture.cartao)}`);
+  if (cardName) keys.push(`nome:${plain(cardName)}`);
   if (capture.origem) keys.push(`origem:${plain(capture.origem)}`);
   return keys;
 }
@@ -167,9 +186,10 @@ export function suggestCaptures(view: Snapshot, idMap: Record<string, string>): 
       store: parsed.find((p) => p.store)?.store,
       installments: Math.max(...parsed.map((p) => p.installments)),
       lastDigits: parsed.find((p) => p.lastDigits)?.lastDigits,
+      cardName: parsed.find((p) => p.cardName)?.cardName,
       declined: parsed[0].declined,
     };
-    const keys = [...new Set(items.flatMap((c) => cardKeys(c, merged.lastDigits)))];
+    const keys = [...new Set(items.flatMap((c, i) => cardKeys(c, merged.lastDigits, parsed[i].cardName)))];
 
     // A última compra na mesma loja ensina o nome e a categoria.
     const store = plain(merged.store);
@@ -187,7 +207,7 @@ export function suggestCaptures(view: Snapshot, idMap: Record<string, string>): 
       date: localDay(items[0].data_criacao),
       cardKeys: keys,
       cardId: findCard(items, keys, view.cards, idMap),
-      name: previous?.nome ?? merged.store,
+      name: previous?.nome ?? withoutAcquirer(merged.store),
       categoryId: category?.id,
     };
   });

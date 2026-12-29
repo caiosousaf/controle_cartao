@@ -119,8 +119,9 @@ const CaptureSetupPage: React.FC = () => {
             <ol className={`${text} list-decimal pl-5 space-y-2`}>
               <li>Instale o MacroDroid pela Play Store e crie uma macro.</li>
               <li>
-                Em <b>Gatilhos</b>, escolha Notificação recebida e marque só a Carteira do Google e o app do seu banco.
-                No filtro de texto, use "contém" e escreva <b>R$</b>.
+                Em <b>Gatilhos</b>, escolha Notificação recebida e marque só o <b>Samsung Wallet</b> (ou a Carteira
+                do Google). No filtro de texto, use "contém" e escreva <b>R$</b>: o Samsung Wallet também manda avisos
+                vazios, e isso os ignora.
               </li>
               <li>Em <b>Ações</b>, escolha Solicitação HTTP, método <b>POST</b>, com o endereço abaixo.</li>
               <li>Adicione um cabeçalho chamado <b>Authorization</b> com o valor abaixo.</li>
@@ -129,8 +130,8 @@ const CaptureSetupPage: React.FC = () => {
                 linha e insira o texto da notificação.
               </li>
               <li>
-                Para juntar o aviso da Carteira com o do banco, crie uma macro para cada app e troque o final do
-                endereço (por exemplo, <b>?origem=Nubank</b>).
+                Opcional: para pegar também compras online e com o cartão físico, crie outra macro para o app do banco
+                e troque o final do endereço (por exemplo, <b>?origem=Santander</b>). Compras repetidas são juntadas.
               </li>
             </ol>
             <CopyField label="Endereço" value={`${captureUrl}?origem=Carteira`} />

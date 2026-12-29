@@ -256,7 +256,7 @@ const QuickPurchase: React.FC<QuickPurchaseProps> = ({ capture, onClose, onSaved
               <label htmlFor="qp-fatura" className={label}>{installments > 1 ? 'Primeira fatura vence' : 'Fatura vence'}</label>
               <select id="qp-fatura" value={invoiceId} onChange={(e) => setChosenInvoice(e.target.value)} className={field}>
                 {available.map((i) => (
-                  <option key={i.id} value={i.id}>{i.nome}, {formatDay(i.data_vencimento).slice(0, 5)}</option>
+                  <option key={i.id} value={i.id}>{formatDay(i.data_vencimento).slice(0, 5)}, {i.nome}</option>
                 ))}
                 <option value={NEW_INVOICE}>Nova fatura</option>
               </select>

@@ -33,7 +33,7 @@ const PurchaseItem: React.FC<PurchaseItemProps> = ({ purchase, invoiceId, onPurc
         
         <div className="pl-4 pr-3 py-4 sm:pl-5 sm:pr-6 sm:py-5">
           <div className="flex justify-between items-start gap-3">
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 [overflow-wrap:anywhere]">
               <div className="flex items-center gap-3 mb-2">
                 <div className="hidden sm:block p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                   <ShoppingCart className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -52,14 +52,14 @@ const PurchaseItem: React.FC<PurchaseItemProps> = ({ purchase, invoiceId, onPurc
               <div className="sm:ml-11 flex flex-wrap gap-2">
                 {purchase.local_compra && (
                   <span className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 shadow-sm">
-                    <MapPin className="h-3 w-3 mr-1.5" />
+                    <MapPin className="h-3 w-3 mr-1.5 flex-shrink-0" />
                     {purchase.local_compra}
                   </span>
                 )}
 
                 {purchase.categoria_nome && (
                   <span className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-medium bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 shadow-sm">
-                    <Tag className="h-3 w-3 mr-1.5" />
+                    <Tag className="h-3 w-3 mr-1.5 flex-shrink-0" />
                     {purchase.categoria_nome}
                   </span>
                 )}
