@@ -87,8 +87,13 @@ const CaptureSetupPage: React.FC = () => {
         <h2 className={title}>1. Código do celular</h2>
         <p className={text}>
           O código deixa a automação enviar compras para você revisar. Ele não dá acesso aos seus dados.
-          Aparece só agora: copie antes de sair desta tela.
+          Ele aparece uma vez só: copie antes de sair desta tela.
         </p>
+        {!token && (
+          <p className={text}>
+            Já colou um código no celular? Ele continua valendo. Gerar outro faz o anterior parar de funcionar.
+          </p>
+        )}
         {token && <CopyField label="Código" value={token} />}
         <div className="flex flex-wrap gap-2">
           <button onClick={generate} disabled={busy} className={primary}>
